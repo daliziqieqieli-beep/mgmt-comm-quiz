@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理沟通 · 实时刷题系统</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --card: #ffffff;
+      --sidebar: #f6f5fa;
+      --border: #e4e4e7;
+      --card-border: #eeeef2;
+      --fg: #18181b;
+      --muted: #6b7280;
+      --primary: #7c5dfa;
+      --primary-fg: #ffffff;
+      --secondary: #f3f1fb;
+      --secondary-fg: #4c3b99;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    [data-theme="dark"] {
+      --bg: #111116;
+      --card: #181820;
+      --sidebar: #1f1f2a;
+      --border: #2e2e3d;
+      --card-border: #252532;
+      --fg: #f4f4f6;
+      --muted: #9ca3af;
+      --primary: #9d85ff;
+      --primary-fg: #111116;
+      --secondary: #262338;
+      --secondary-fg: #ddd6fe;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", "Hiragino Sans GB", sans-serif;
+      font-size: 14px; line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .hdr { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .hdr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .sub { margin: 2px 0 0 0; font-size: 12px; color: var(--muted); }
+    .pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+    .pill { padding: 3px 10px; border-radius: 999px; font-weight: 600; background: var(--secondary); color: var(--secondary-fg); }
+    .pill-ok { background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
+    .pill-err { background: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); }
+    .pill-warn { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+    .pill-pri { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; border-top: 1px solid var(--card-border); padding-top: 10px; }
+    button { font-family: inherit; cursor: pointer; border: none; transition: opacity 0.14s, border-color 0.14s, background 0.14s; }
+    button:hover { opacity: 0.9; }
+    .tab-btn { padding: 6px 12px; border-radius: 8px; font-size: 12px; background: transparent; color: var(--muted); font-weight: 500; }
+    .tab-btn:hover { background: var(--secondary); color: var(--fg); }
+    .tab-btn.active { background: var(--primary); color: var(--primary-fg); font-weight: 600; }
+    .btn { padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+    .btn-pri { background: var(--primary); color: var(--primary-fg); }
+    .btn-sec { background: var(--secondary); color: var(--secondary-fg); }
+    .btn-outline { background: var(--card); color: var(--fg); border: 1px solid var(--border); }
+    .btn-disabled { opacity: 0.4; pointer-events: none; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .p-4 { padding: 16px; }
+    .p-3 { padding: 12px 14px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-gap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .col { display: flex; flex-direction: column; gap: 10px; }
+    .prog-track { height: 6px; border-radius: 999px; background: var(--secondary); overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.2s; }
+    .opt-card {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.55;
+    }
+    .opt-card:hover { border-color: var(--primary); }
+    .opt-key {
+      flex-shrink: 0; width: 26px; height: 24px; border-radius: 6px;
+      background: var(--secondary); color: var(--secondary-fg);
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;
+    }
+    .opt-num { font-size: 12px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; opacity: 0.6; margin-left: auto; }
+    .soft-pri { background: color-mix(in srgb, var(--primary) 11%, transparent) !important; border-color: var(--primary) !important; }
+    .soft-ok { background: color-mix(in srgb, var(--success) 11%, transparent) !important; border-color: var(--success) !important; }
+    .soft-err { background: color-mix(in srgb, var(--error) 11%, transparent) !important; border-color: var(--error) !important; }
+    .soft-warn { background: color-mix(in srgb, var(--warning) 13%, transparent) !important; border-color: var(--warning) !important; }
+    .stem { font-size: 15.5px; font-weight: 600; line-height: 1.7; color: var(--fg); white-space: pre-line; }
+    .box-side { background: var(--sidebar); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px 14px; }
+    textarea {
+      width: 100%; min-height: 115px; padding: 11px 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      font-family: inherit; font-size: 14px; line-height: 1.65; resize: vertical;
+    }
+    textarea:focus { outline: none; border-color: var(--primary); }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 50; display: none;
+      align-items: center; justify-content: center; padding: 16px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 520px; max-height: 82vh; display: flex; flex-direction: column;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    }
+    .sheet-grid { padding: 16px; overflow-y: auto; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    @media (max-width: 540px) { .sheet-grid { grid-template-columns: repeat(5, 1fr); } }
+    .sheet-cell {
+      height: 36px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--fg); font-family: ui-monospace, Menlo, monospace; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sheet-cell.unanswered { border-style: dashed; color: var(--muted); background: transparent; }
+    .sheet-cell.cur { outline: 2px solid var(--primary); outline-offset: 1px; font-weight: 700; color: var(--fg); }
+    .quiz-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 272px;
+      gap: 14px;
+      align-items: start;
+    }
+    .side-sheet {
+      position: sticky;
+      top: 14px;
+      max-height: calc(100vh - 28px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .side-sheet-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .side-sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .side-sheet .sheet-cell { height: 32px; font-size: 12px; }
+    .sheet-group-lbl { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .sheet-tabs { display: flex; gap: 4px; background: var(--sidebar); padding: 3px; border-radius: 8px; }
+    .sheet-tab {
+      flex: 1; padding: 4px 6px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+      background: transparent; color: var(--muted);
+    }
+    .sheet-tab.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    @media (max-width: 860px) {
+      .quiz-layout { grid-template-columns: 1fr; }
+      .side-sheet { position: static; max-height: none; }
+      .side-sheet-grid { grid-template-columns: repeat(7, 1fr); }
+    }
+    @media (max-width: 540px) {
+      .side-sheet-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+    .save-dot { font-size: 12px; color: var(--success); font-weight: 500; }
+    .mono { font-family: ui-monospace, Menlo, monospace; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card hdr">
+      <div class="hdr-top">
+        <div>
+          <h1>管理沟通 · 实时刷题系统</h1>
+          <p class="sub">全真模拟卷 A/B（56 题）+ 教材高频补充（24 题）· 共 80 题 · <span id="saveIndicator" class="save-dot">✓ 本地实时存档已连接</span></p>
+        </div>
+        <div class="row-gap">
+          <div id="topStats" class="pills"></div>
+          <button id="themeBtn" class="btn btn-sec" title="切换浅色/深色">🌓</button>
+        </div>
+      </div>
+      <nav id="navTabs" class="tabs"></nav>
+    </header>
+
+    <main id="mainView" class="col"></main>
+  </div>
+
+  <div id="sheetModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="row p-3" style="border-bottom: 1px solid var(--card-border);">
+        <strong style="font-size:14px;">答题卡（点击题号跳转）</strong>
+        <button id="closeSheetBtn" class="btn btn-sec">关闭</button>
+      </div>
+      <div id="sheetGrid" class="sheet-grid"></div>
+      <div class="row p-3" style="border-top: 1px solid var(--card-border); font-size:12px; color:var(--muted);">
+        <span>绿=答对 · 红=答错 · 紫=已答 · 虚线=未做</span>
+        <span id="sheetSummary"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHAPTERS = [
+      { id: 'ch1', name: '第 1 章 绪论', desc: '概念与本质（换位思考）· 7 要素 · 5 策略 · 渠道辨析' },
+      { id: 'ch2', name: '第 2 章 客体策略', desc: '激发兴趣 3 路径 · 受众分类 · 上下级沟通 · 上司 4 风格' },
+      { id: 'ch3', name: '第 3 章 主体策略', desc: '可信度 5 维度 · 目标层次 · 4 沟通策略 · 自我沟通艺术' },
+      { id: 'ch4', name: '第 4 章 信息策略', desc: '组织 · 表达 4 要点 · 导向定位（客观描述三步法）· 尊重' },
+      { id: 'ch6', name: '第 6 章 面谈技能', desc: '5 特征 · 3 类结构化 · 计划 5 阶段 · 绩效面谈 4 方式' },
+      { id: 'ch7', name: '第 7 章 倾听技能', desc: '5 大价值 · 环境/倾听者障碍 · 积极倾听 5 大技能' },
+      { id: 'ch8', name: '第 8 章 演讲与辅助', desc: '5 类目的 · 机智应答 6 步 · 非语言 5+5 · KISS/KILL' },
+      { id: 'ch13', name: '第 13 章 跨文化沟通', desc: '洋葱模型 3 层 · 霍夫斯泰德 5 维度 · 跨文化 7 原则' }
+    ];
+    const TYPE_LABELS = { single: '单选题', judge: '判断题', short: '简答题', scenario: '情景模拟题', case: '案例分析题' };
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    const NUM_TO_LETTER = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+
+    const BANK = [{"id": "A-1", "paper": "A", "no": 1, "type": "single", "ch": "ch1", "score": 2, "s": "管理沟通的本质是（　）。", "o": ["信息准确传递", "换位思考", "权威服从", "情绪控制"], "a": "B", "e": "第 1 章总纲：管理沟通的本质是「换位思考」，核心三问为：受众需要什么？我们能给受众什么？如何将两者有机结合？"}, {"id": "A-2", "paper": "A", "no": 2, "type": "single", "ch": "ch1", "score": 2, "s": "某企业法务部就重大合同条款与合作方开展谈判，并对关键要点和事实进行明确记录与留痕，最适合采用的沟通渠道组合是（　）。", "o": ["口头渠道与非正式渠道", "书面渠道与正式渠道", "口头渠道与正式渠道", "书面渠道与非正式渠道"], "a": "B", "e": "书面渠道易记录和保存、把握细节、用词精确及时；正式渠道适用于法律问题谈判或关键要点和事实的表达。"}, {"id": "A-3", "paper": "A", "no": 3, "type": "single", "ch": "ch2", "score": 2, "s": "针对心理需求属于「权力需要型」的沟通受众，最有效的沟通策略是（　）。", "o": ["充分认同其工作责任感，并给予大量反馈与肯定", "以交朋友的方式沟通，注重建立良好的人际关系", "采用咨询和建议的方式，认同其在工作中的职责", "仅强调规章流程，尽量减少其参与讨论的机会"], "a": "C", "e": "按心理需求分类：权力需要型应采用咨询和建议的方式，认同其在工作中的职责；A 对应成就需要型，B 对应交往需要型。"}, {"id": "A-4", "paper": "A", "no": 4, "type": "single", "ch": "ch2", "score": 2, "s": "在通过信息结构激发受众兴趣时，下列选项中不属于教材所列具体技巧的是（　）。", "o": ["直接灌输法", "循序渐进法", "双向比较法", "情感共鸣法"], "a": "D", "e": "教材所列通过信息结构激发受众兴趣的 4 种具体技巧为：直接灌输法、循序渐进法、开门见山法、双向比较法，不含情感共鸣法。"}, {"id": "A-5", "paper": "A", "no": 5, "type": "single", "ch": "ch3", "score": 2, "s": "关于自我沟通的特点，下列说法正确的是（　）。", "o": ["「主我」承担信息解码功能，「宾我」承担信息编码功能", "沟通者与受众具有同一性，「主我」承担编码、「宾我」承担解码", "自我沟通的反馈通常显著滞后于信息输出", "自我沟通只能通过语言或文字实现，不包含心理暗示"], "a": "B", "e": "自我沟通中沟通者与受众具有同一性，「主我」编码、「宾我」解码；反馈来自「我」本身且几乎同时进行；媒介可为语言、文字或心理暗示。"}, {"id": "A-6", "paper": "A", "no": 6, "type": "single", "ch": "ch3", "score": 2, "s": "当沟通者希望发挥最大限度的合作性，通过共同讨论来发现解决问题的办法时，应采用的沟通策略是（　）。", "o": ["告知策略", "说服策略", "征询策略", "参与策略"], "a": "D", "e": "四种沟通策略中，参与策略具有最大限度的合作性，通过共同讨论发现解决问题的办法。"}, {"id": "A-7", "paper": "A", "no": 7, "type": "single", "ch": "ch4", "score": 2, "s": "在管理沟通中，承认思想源泉属于个人而非他人、并承担个人评论的责任，这体现了导向定位策略中的（　）。", "o": ["对事不对人原则", "自我显性原则", "客观描述原则", "表里一致原则"], "a": "B", "e": "导向定位策略三原则包括：对事不对人原则、自我显性原则（承认观点源于个人并担责）、客观描述原则（三步法）。"}, {"id": "A-8", "paper": "A", "no": 8, "type": "single", "ch": "ch6", "score": 2, "s": "所有问题事先安排准备，并以完全相同的方式提供给每位被面谈者的面谈类型是（　）。", "o": ["非结构化面谈", "一般结构化面谈", "高度结构化面谈", "劝告性面谈"], "a": "C", "e": "按结构化程度分三类：高度结构化面谈所有问题事先定好，并以完全相同的方式向每位被面谈者提问。"}, {"id": "A-9", "paper": "A", "no": 9, "type": "single", "ch": "ch7", "score": 2, "s": "分析倾听过程中的「环境障碍」时，教材提出的三个维度是（　）。", "o": ["封闭性、氛围、对应关系", "噪音、空间距离、光线", "渠道、媒介、反馈", "姿势、手势、眼神"], "a": "A", "e": "第 7 章高频细节：倾听环境障碍干扰信息传递、影响心境，分析三维度为「封闭性、氛围、对应关系」。"}, {"id": "A-10", "paper": "A", "no": 10, "type": "single", "ch": "ch8", "score": 2, "s": "某企业在新产品说明会上，主讲人系统介绍产品的核心参数、服务内容与配套制度，以帮助客户全面了解情况。此类演讲属于（　）。", "o": ["教育性演讲", "报告性演讲", "鼓励性演讲", "娱乐性演讲"], "a": "B", "e": "报告性演讲的目的是提供资料（产品、服务、制度等）并说明情况；教育性演讲重在传授特定技巧或知识、开展培训。"}, {"id": "A-11", "paper": "A", "no": 11, "type": "judge", "ch": "ch1", "score": 1, "s": "管理沟通过程中会出现两大障碍：信息失真和心理障碍。", "a": true, "e": "第 1 章管理沟通四大特点之一：沟通中会出现信息失真和心理障碍两大障碍。"}, {"id": "A-12", "paper": "A", "no": 12, "type": "judge", "ch": "ch1", "score": 1, "s": "非正式沟通渠道由于缺乏规范性，不适用于在组织中获取新观念和新知识。", "a": false, "e": "恰恰相反，非正式渠道适用于获取新观念和新知识的场合；正式渠道适用于法律谈判及关键要点与事实表达。"}, {"id": "A-13", "paper": "A", "no": 13, "type": "judge", "ch": "ch2", "score": 1, "s": "面对「官僚型」管理风格的上司时，沟通过程中应注意「方法比内容重要」，注重沟通形式。", "a": true, "e": "针对官僚型上司的核心沟通策略正是「方法比内容重要」，注重沟通形式与流程规范。"}, {"id": "A-14", "paper": "A", "no": 14, "type": "judge", "ch": "ch3", "score": 1, "s": "三层次沟通目标的逻辑顺序为：总体目标 → 行动目标 → 沟通目标。", "a": true, "e": "总体目标（最根本结果）→ 行动目标（具体步骤）→ 沟通目标（期望受众产生的反应）。"}, {"id": "A-15", "paper": "A", "no": 15, "type": "judge", "ch": "ch4", "score": 1, "s": "信息表达策略中的「谈话连贯」主要需要做好轮流讲话、时间控制和主题控制三个因素。", "a": true, "e": "信息表达策略第四点「谈话连贯」的核心三因素即轮流讲话、时间控制、主题控制。"}, {"id": "A-16", "paper": "A", "no": 16, "type": "judge", "ch": "ch6", "score": 1, "s": "为了高效获取想要的回答，面谈者在设计问题时应尽量多采用诱导式提问。", "a": false, "e": "面谈计划第二阶段要求采用开放式问题与封闭式问题，尽量避免诱导式提问。"}, {"id": "A-17", "paper": "A", "no": 17, "type": "judge", "ch": "ch7", "score": 1, "s": "积极倾听的「记笔记」技巧要求倾听者费尽力气把讲话者的所有话全部记下来，以免遗漏细节。", "a": false, "e": "「费尽力气记下所有话」属于记笔记的三大误区之一（另两误区：只记感兴趣但不重要的、干脆什么都不记）。"}, {"id": "A-18", "paper": "A", "no": 18, "type": "judge", "ch": "ch8", "score": 1, "s": "演讲中制作演示图片应遵循 KISS 原则和 KILL 原则。", "a": true, "e": "第 8 章视听辅助手段：演示图片制作应遵循 KISS 原则和 KILL 原则。"}, {"id": "A-19", "paper": "A", "no": 19, "type": "judge", "ch": "ch13", "score": 1, "s": "在文化的洋葱模型（文化层次论）中，最核心层的文化是一个社会的规范和价值观。", "a": false, "e": "一个社会的规范和价值观属于「中层文化」；「核心层文化」是关于「人为什么存在」的共同假设。"}, {"id": "A-20", "paper": "A", "no": 20, "type": "judge", "ch": "ch13", "score": 1, "s": "在霍夫斯泰德文化维度中，「短期导向」文化习惯从边缘切入，全部了解情况后再进入中心谈正事。", "a": false, "e": "从边缘切入、全部了解情况后再谈正事属于「长期导向」；「短期导向」喜欢从中心正事开始谈起，成功后再拓展关系。"}, {"id": "A-21", "paper": "A", "no": 21, "type": "short", "ch": "ch3", "score": 8, "s": "简述沟通主体可信度的五个维度，并说明管理沟通的本质以及沟通过程中必须思考的三个核心问题。", "ans": "【采分点：5 分 + 3 分 = 8 分】\n一、沟通主体可信度的五个维度（5 分，每点 1 分）：\n1. 身份地位分析：明确自身的等级权力；\n2. 良好意愿状况：根据个人关系、对期望的了解获得沟通对象的信赖；\n3. 专门技术水平和素质：知识能力是构成沟通者可信度的内在要求；\n4. 外表形象：产生吸引力的外在因素；\n5. 共同价值：寻求沟通双方的道德观、行为标准的共同点。\n\n二、管理沟通的本质与核心三问（3 分）：\n• 本质：换位思考（1 分）。\n• 核心三问（2 分）：① 受众需要什么？② 我们能给受众什么？③ 如何把「受众需要的」和「我们能提供的」有机结合？"}, {"id": "A-22", "paper": "A", "no": 22, "type": "short", "ch": "ch2", "score": 8, "s": "简述激发受众兴趣的三条路径，以及与上司沟通的五条建议。", "ans": "【采分点：3 分 + 5 分 = 8 分】\n一、激发受众兴趣的三条路径（3 分，每点 1 分）：\n1. 明确受众利益：了解引起受众需求动机的感受、恐惧和欲望，展示信息对其当前工作的裨益；\n2. 通过可信度激发：确立「共同价值观」可信度，传递良好意愿与「互惠」技巧，运用地位可信度与惩罚技巧；\n3. 通过信息结构激发：合理安排开场白、主体和结尾（具体技巧：直接灌输法、循序渐进法、开门见山法、双向比较法）。\n\n二、与上司沟通的五条建议（5 分，每点 1 分）：\n1. 充分掌握间接上司和直接上司的背景；\n2. 了解上司为什么愿意或不愿意接受你的建议；\n3. 越级沟通时了解直接上司和间接上司之间的关系；\n4. 弄清楚自身的可信度，考虑自身被上司认同的程度及在公司中的影响力；\n5. 弄清楚你对问题看法的客观程度，以及对目标问题考虑的深入程度和系统程度。"}, {"id": "A-23", "paper": "A", "no": 23, "type": "short", "ch": "ch4", "score": 8, "s": "简述沟通信息表达策略的四项要求，以及导向定位策略的三项原则（须写出「客观描述原则」的三步法）。", "ans": "【采分点：4 分 + 4 分 = 8 分】\n一、信息表达策略四项要求（4 分，每点 1 分）：\n1. 全面对称：所传递的信息完备、精确对称；\n2. 简明清晰：避免冗长乏味和不必要的重复，只包括相关的有用信息；\n3. 具体生动：语言具体生动活泼，强调句子关键词，选用有想象力的词语，通过类比突出主题；\n4. 谈话连贯：控制好「轮流讲话、时间控制、主题控制」三个因素。\n\n二、导向定位策略三项原则（4 分）：\n1. 对事不对人原则（1 分）：关注如何解决好问题，避免人身攻击或轻易给人下结论；\n2. 自我显性原则（1 分）：承认思想源泉属于个人而非他人，承担个人评论的责任；\n3. 客观描述原则三步法（2 分）：描述需要修改的事情或行为 → 描述对该行为或结果的反应 → 建议一种更可接受的替代方式。"}, {"id": "A-24", "paper": "A", "no": 24, "type": "short", "ch": "ch6", "score": 8, "s": "简述面谈计划的五个阶段，并列举绩效评估面谈的四种方式。", "ans": "【采分点：5 分 + 3 分 = 8 分】\n一、面谈计划的五个阶段（5 分，每点 1 分）：\n1. 确立面谈目的（信息传播、寻求信念或行为改变、解决问题和对策、探求与发现新信息等）；\n2. 设计好问题以鼓励信息共享（采用开放式问题与封闭式问题，尽量避免诱导式提问）；\n3. 安排面谈信息结构（面谈指南、问题提问、过渡）；\n4. 安排好环境以增进关系（地点会影响气氛和结果，选择有助于交流的环境）；\n5. 预期对方问题并准备回答（认真计划 5W1H：Why、Who、When、Where、What、How）。\n\n二、绩效评估面谈的四种方式（3 分，答全得 3 分）：\n告知—说服型、告知—倾听型、问题解决型、混合型。"}, {"id": "A-25", "paper": "A", "no": 25, "type": "short", "ch": "ch7", "score": 8, "s": "简述提升积极倾听的五大技能，并写出面向听众提问时「机智应答」的六步流程。", "ans": "【采分点：5 分 + 3 分 = 8 分】\n一、提升积极倾听的五大技能（5 分，每点 1 分）：\n1. 确立正确的倾听理念：内在重视倾听、肯定对方立场、给予及时合适反馈；\n2. 提升「听」的技巧：专心投入、不因外表或演讲方式分心、学会搁置判断、听取要点/证据/技巧；\n3. 提升「提问」技巧：用自己的词汇解释讲话者内容、认同对方感受、适当概括重述；\n4. 提升「沉默」技巧：松弛紧张情绪、促进思考、控制自我情绪；\n5. 提升「记笔记」技巧：避开三误区（费尽力气全记、只记感兴趣但不重要的、干脆不记）。\n\n二、机智应答受众六步流程（3 分）：\n仔细聆听 → 问题分类 → 停顿思考 → 复述/澄清/证实 → 回答 → 检查是否理解。"}, {"id": "A-26", "paper": "A", "no": 26, "type": "scenario", "ch": "ch2", "score": 10, "s": "林然是某科技公司市场部项目主管，准备向分管副总陈总汇报一份「校园品牌推广新方案」。陈总平时做事雷厉风行，非常看重最终业绩和落地效果，反感下属铺垫过多过程细节或消极等待指示，更喜欢员工主动带着明确结果和可行方案来找他拍板。此前，林然的同事小周向陈总汇报时，花了 15 分钟详细介绍调研过程和遇到的困难，还没说到结论就被陈总打断并否决了。", "parts": ["（1）根据教材中的个体管理风格分类，陈总属于哪种管理风格的上司？（2 分）", "（2）结合针对该类上司的沟通策略及「与上司沟通的 5 条建议」，为林然设计一套向陈总汇报的具体沟通方案（包括准备要点、开场方式与汇报结构）。（8 分）"], "ans": "（1）管理风格定性（2 分）：\n陈总属于「实干型」管理风格的上司（雷厉风行、看重最终结果与员工主动性）。\n\n（2）汇报沟通方案（8 分）：\n• 核心策略匹配（2 分）：针对实干型上司，必须注意主动性，直接从问题结果出发进行沟通（采用开门见山法），避免像小周那样冗长铺垫调研过程和困难。\n• 会前准备（结合与上司沟通 5 建议，3 分）：充分掌握直接/间接上司的背景与业绩关注点；分析陈总以往接受或拒绝建议的原因；评估自身可信度与影响力；确保方案数据客观、考虑深入且系统（含预算、ROI 与排期）。\n• 开场与汇报结构（3 分）：开场 30 秒直奔结论（「陈总，本次校园推广预计投入 X 万元、带来 Y 新增转化，我整理了 A/B 两套落地选项请您拍板」）；主体紧扣预期结果、关键执行动作与风险备选，过程调研作为附件备查；结尾主动给出明确落地时间表请陈总决策。"}, {"id": "A-27", "paper": "A", "no": 27, "type": "scenario", "ch": "ch4", "score": 10, "s": "你是某互联网运营团队负责人。组员小张近期连续两次在周度数据复盘会上迟交核心报表，导致团队无法按时复盘并延误了客户投放优化进度。小张性格偏敏感、自尊心较强，近期也在同时兼顾一个临时紧急项目。如果你直接在全员例会上指责他「工作态度不端正、毫无责任心」，极易激化矛盾。", "parts": ["（1）运用教材中「批评下属的技巧」，说明本次沟通在场合选择、态度原则与结束方式上应注意哪些要点？（4 分）", "（2）结合第 4 章「导向定位策略」（对事不对人、自我显性、客观描述三步法），模拟写出你与小张进行一对一沟通的完整示范话术（150–250 字）。（6 分）"], "ans": "（1）批评下属技巧要点（4 分，每点 1 分）：\n① 选择适当场所：在私密、平等的一对一空间沟通，绝不在全员例会上公开指责；\n② 尊重客观事实、就事论事：聚焦「连续两次迟交报表」事实，不贴「态度不端正」人格标签；\n③ 不伤害自尊与自信：体谅其兼顾临时项目的辛苦，维护其自尊；\n④ 友好地结束批评并跟进：商定改进方案后表达信任，配合后续定期下行面谈。\n\n（2）示范话术（6 分）：\n「小张，辛苦了，知道你最近同时扛着临时紧急项目压力挺大的。今天单独找你聊聊，是因为我注意到最近连续两周的复盘会核心报表都比约定时间晚交了（自我显性 + 步骤一：客观描述行为）。我觉得这导致团队没能按时复盘，也影响到了客户投放优化进度，我有点担心后续客户满意度受影响（步骤二：描述反应）。咱们一起看看是临时任务太满，还是数据口径卡壳了？我建议接下来每周四下午 4 点前我们先花 5 分钟对齐初稿，如果任务冲突你提前告诉我，我来协调资源帮你分担，你看这样可行吗？（步骤三：提出替代方案 + 友好收尾）」\n【采分点】对事不对人（1.5 分）+ 自我显性（1 分）+ 客观描述三步法完整（3.5 分）。"}, {"id": "A-28", "paper": "A", "no": 28, "type": "case", "ch": "ch13", "score": 10, "s": "中国 M 科技公司收购了欧洲某工业设计公司（简称 N 公司），并派驻高管李总担任联合项目负责人。合作初期双方摩擦不断：\n• 冲突一：首次商务对接时，李总先花了一周时间安排晚宴、参观与非正式交流，希望先建立信任关系再切入合同细节；而 N 公司负责人安德斯认为效率太低，第一天就希望直奔核心条款与 KPI 签约。\n• 冲突二：项目推进中，李总习惯由高层定调后逐级传达指令，并希望下属通过部门经理层层汇报；而 N 公司设计师经常在公开会议上直接质疑李总的方案，甚至绕过中层直接发邮件表达反对意见，李总觉得对方「不懂规矩、不尊重领导」。\n• 冲突三：技术路线出现不确定性时，中方团队加班加点制定详尽应急预案以规避风险；而 N 公司团队态度相对放松，鼓励大胆尝试未经验证的新方案。\n• 冲突四：N 公司员工非常重视生活质量与人际和谐，下班后拒绝回复工作消息；而中方团队更推崇自信进取、高强度冲刺目标及物质绩效激励。", "parts": ["（1）请运用霍夫斯泰德五大文化维度，结合案例材料逐条剖析上述中欧团队沟通冲突背后的文化根源（至少分析 4 个维度，全 5 维更佳）。（6 分）", "（2）结合「有效跨文化沟通的 7 条原则」，为李总提出具体可行的跨文化沟通改进建议。（4 分）"], "ans": "（1）霍夫斯泰德五大文化维度剖析（6 分）：\n① 长期导向 vs 短期导向（冲突一，1.5 分）：中方偏长期导向，习惯从边缘切入（先晚宴参观建关系再谈正事）；N 公司偏短期导向，喜欢直奔核心条款与 KPI，成功后再拓展关系。\n② 个人主义 vs 集体主义（冲突一/二，1 分）：中方偏集体主义，重群体协作与关系信任；N 公司偏个人主义，沟通直接明确、视商业为规范契约交易。\n③ 高权力距离 vs 低权力距离（冲突二，1.5 分）：中方偏高权力距离，习惯自上而下传达与逐级汇报；N 公司偏低权力距离，扁平民主、可双向沟通，故公开质疑或越级发邮件并非有意冒犯。\n④ 高不确定性规避 vs 低不确定性规避（冲突三，1 分）：中方偏高规避，危机感强、制定详尽应急预案；N 公司偏低规避，安全感强、鼓励创新试错与冒险。\n⑤ 男性度 vs 女性度（冲突四，1 分）：中方偏男性度，重进取冲刺与物质激励；N 公司偏女性度，重生活质量、工作生活平衡与人际和谐。\n\n（2）基于跨文化沟通 7 条原则的改进建议（4 分，每点 1 分）：\n1. 破除相同假设与文化偏见（原则 1、2）：认识到层层汇报、先吃饭后签约只是特定文化产物；\n2. 重新解读看似熟悉的行为并探究背后理性（原则 3、7）：理解欧方直接质疑与下班断联背后的专业透明与边界理性；\n3. 加强双向核对（原则 4、5）：不假定听到的就是对方想说的（或说出的就是对方听到的），重要共识辅以书面纪要确认；\n4. 尝试理解并建立混合协作机制（原则 6）：不强求完全认同但要理解，会议兼顾简短破冰与直奔议题、开放建言同步抄送中层、区分底线风控与创新试点，并尊重非工作时间边界。"}, {"id": "B-1", "paper": "B", "no": 1, "type": "single", "ch": "ch1", "score": 2, "s": "下列选项中，属于「沟通主体策略」必须回答的三个基本问题之一的是（　）。", "o": ["受众感觉如何？", "如何激发受众？", "我在什么地方？", "受众了解什么？"], "a": "C", "e": "沟通主体策略 3 问：我是谁？我在什么地方？我能给受众什么？A、B、D 均属于沟通客体策略 4 问。"}, {"id": "B-2", "paper": "B", "no": 2, "type": "single", "ch": "ch2", "score": 2, "s": "面对「整合型」管理风格的上司，下属最恰当的沟通策略是（　）。", "o": ["让他们直接参与到问题解决中来", "注重沟通形式，遵循「方法比内容重要」", "准备好各类相关材料，减少领导承担责任的可能", "直接从问题结果出发，无需准备背景材料"], "a": "C", "e": "四类上司风格应对：创新型（让其参与问题解决）、官僚型（方法比内容重要）、整合型（备齐各类相关材料，减少领导担责可能）、实干型（重主动性，直接从结果出发）。"}, {"id": "B-3", "paper": "B", "no": 3, "type": "single", "ch": "ch2", "score": 2, "s": "针对心理需求属于「成就需要型」的受众，沟通者应当采取的策略是（　）。", "o": ["充分认同其工作责任感，给予大量反馈信息和肯定", "以交朋友的方式沟通，淡化任务目标", "采用咨询和建议的方式，强调职位权力", "尽量少给反馈以免打扰其工作"], "a": "A", "e": "成就需要型受众渴望达成高标准与获得认可，应充分认同其工作责任感，给予大量反馈信息与肯定。"}, {"id": "B-4", "paper": "B", "no": 4, "type": "single", "ch": "ch3", "score": 2, "s": "在自我沟通的三大艺术中，「在学习和发展技能中不断否定原我」体现的是（　）。", "o": ["认识自我的艺术", "提升自我的艺术", "超越自我的艺术", "自我显性原则"], "a": "C", "e": "超越自我的艺术包含「超越目标和愿景（在学习和发展技能中不断否定原我）」与「以自我为目标」。"}, {"id": "B-5", "paper": "B", "no": 5, "type": "single", "ch": "ch4", "score": 2, "s": "沟通中让对方感到被认可、被承认、被接受和有价值，做到尊重对方、灵活开放、双向沟通，这属于情感尊重策略中的（　）。", "o": ["注重礼节", "表里一致", "价值认同", "全面对称"], "a": "C", "e": "情感尊重策略包含三要点：注重礼节、表里一致、价值认同（让对方感到被认可、被承认、被接受和有价值）。"}, {"id": "B-6", "paper": "B", "no": 6, "type": "single", "ch": "ch6", "score": 2, "s": "管理者与下属进行定期、一对一私人性质会面的「个人管理面谈计划」，其第一步核心环节是（　）。", "o": ["绩效打分", "角色协商", "薪酬谈判", "离职访谈"], "a": "B", "e": "个人管理面谈计划分两步：① 角色协商（阐明管理者对下属的期望、责任、评价标准等）；② 一对一、定期、私人性质的面谈。"}, {"id": "B-7", "paper": "B", "no": 7, "type": "single", "ch": "ch6", "score": 2, "s": "面谈实施分为三个阶段，其中核心任务是「建立和维持支持性交流氛围」的阶段是（　）。", "o": ["引子阶段", "面谈主体阶段", "结束面谈阶段", "信息反馈阶段"], "a": "A", "e": "面谈实施三阶段：引子阶段（建立和维持支持性交流氛围）→ 面谈主体阶段（依据指南提问、答疑、说服）→ 结束面谈阶段。"}, {"id": "B-8", "paper": "B", "no": 8, "type": "single", "ch": "ch7", "score": 2, "s": "倾听者在听对方发言时，一边听一边在心里急着反驳、打断对方，这主要属于哪种倾听障碍？（　）", "o": ["环境封闭性障碍", "倾听者障碍中的「急于发言」", "环境对应关系障碍", "记笔记误区"], "a": "B", "e": "倾听者障碍包括：急于发言、选择偏好、心理定势、厌倦情绪、消极身体语言、过于关注细节、武断、太注重演讲方式与外表。"}, {"id": "B-9", "paper": "B", "no": 9, "type": "single", "ch": "ch8", "score": 2, "s": "下列选项中，全部属于演讲中「声音技巧（5 要素）」的是（　）。", "o": ["姿势、手势、语调、语速、发音", "语调、语速、语汇、声音连接、发音", "面部表情、眼神交流、语调、语汇、着装", "语调、语速、身体移动、声音连接、发音"], "a": "B", "e": "第 8 章非语言技巧：声音技巧 5 要素＝语调、语速、语汇、声音连接、发音；肢体语言 5 要素＝姿势、手势、身体移动、面部表情、眼神交流。"}, {"id": "B-10", "paper": "B", "no": 10, "type": "single", "ch": "ch13", "score": 2, "s": "在霍夫斯泰德文化维度中，某种文化表现为「以群体为起点，沟通偏直觉与印象，常靠关系而非合同促成结果」，这属于（　）。", "o": ["个人主义文化", "集体主义文化", "低权力距离文化", "低不确定性规避文化"], "a": "B", "e": "集体主义以群体为起点、空间隐私相对次要、沟通直觉式重印象、靠关系而非合同促成结果。"}, {"id": "B-11", "paper": "B", "no": 11, "type": "judge", "ch": "ch1", "score": 1, "s": "群体沟通渠道适用于个人关系的构建与获知他人个人反应，个体沟通渠道适用于团体形象的构建。", "a": false, "e": "说反了！个体渠道适用于构建个人关系、获知他人反应；群体渠道适用于构建团体形象和关系、取得团体反应。"}, {"id": "B-12", "paper": "B", "no": 12, "type": "judge", "ch": "ch2", "score": 1, "s": "赞扬下属时应做到态度真诚、内容具体、注意场合，并可适当运用间接赞扬。", "a": true, "e": "赞扬下属的四项技巧：态度真诚、内容具体、注意场合、适当运用间接赞扬。"}, {"id": "B-13", "paper": "B", "no": 13, "type": "judge", "ch": "ch3", "score": 1, "s": "「要说服他人，首先要说服自己」，自我沟通是成功管理沟通的前提。", "a": true, "e": "第 3 章自我沟通的作用：是成功管理沟通的前提，自我沟通技能开发与提升是成功管理者的基本素质。"}, {"id": "B-14", "paper": "B", "no": 14, "type": "judge", "ch": "ch3", "score": 1, "s": "沟通策略中的「征询策略」是指单方向对方叙述或解释信息，要求对方直接接收。", "a": false, "e": "单方向对方叙述或解释信息并要求接收的是「告知策略」；「征询策略」是通过商议共同达到目的、使执行方案获受众认同。"}, {"id": "B-15", "paper": "B", "no": 15, "type": "judge", "ch": "ch4", "score": 1, "s": "情感尊重策略中的「表里一致」是指沟通双方所表达的与所思考的具有一致性。", "a": true, "e": "表里一致即所表达的与所思考的保持一致，避免言行不一破坏信任。"}, {"id": "B-16", "paper": "B", "no": 16, "type": "judge", "ch": "ch6", "score": 1, "s": "非结构化面谈适合交流性、劝告性面谈，只需简单考虑面谈目的和可能涉及的问题领域。", "a": true, "e": "非结构化面谈只需简单思考目的和大致领域，适合交流性、劝告性面谈。"}, {"id": "B-17", "paper": "B", "no": 17, "type": "judge", "ch": "ch7", "score": 1, "s": "在积极倾听中，恰当运用「沉默」技巧有助于松弛彼此情绪紧张、促进思考并控制自我情绪。", "a": true, "e": "「沉默」技巧三大作用：松弛彼此情绪紧张、促进思考、有助于控制自我情绪。"}, {"id": "B-18", "paper": "B", "no": 18, "type": "judge", "ch": "ch8", "score": 1, "s": "演讲主体结构应遵循：先帮助受众预览主要论点 → 明确阐述并限制主要论点数量 → 做阶段性小结。", "a": true, "e": "第 8 章演讲语言结构（主体）：预览主要论点 → 明确阐述并限制论点数量 → 阶段性小结。"}, {"id": "B-19", "paper": "B", "no": 19, "type": "judge", "ch": "ch13", "score": 1, "s": "有效跨文化沟通要求我们必须完全认可并接受对方的所有不同行为方式。", "a": false, "e": "跨文化沟通第 6 条原则明确指出：你「不需要认可或接受」与你表达不同的行为，但需要「尝试理解」这些行为。"}, {"id": "B-20", "paper": "B", "no": 20, "type": "judge", "ch": "ch13", "score": 1, "s": "在文化的洋葱模型中，表层文化通过外在物品表现，给人强烈的直接冲击。", "a": true, "e": "洋葱模型由外到内：表层文化（外在物品，直接冲击）→ 中层文化（规范与价值观）→ 核心层文化（关于人为何存在的共同假设）。"}, {"id": "B-21", "paper": "B", "no": 21, "type": "short", "ch": "ch1", "score": 8, "s": "简述管理沟通的七个基本要素，并说明管理沟通对组织的三方面作用。", "ans": "【采分点：5 分 + 3 分 = 8 分】\n一、管理沟通的 7 个基本要素（5 分，答全 7 点得 5 分，缺 1 扣 0.5–1 分）：\n1. 目标（最终要解决的问题）；\n2. 信息源（沟通行为发起者）；\n3. 受众（积极/中性/消极、关键/非关键受众等）；\n4. 环境（内部环境与外部环境）；\n5. 信息（信息总量、组织方式与传递策略）；\n6. 媒体（口头、笔头、电话、邮件、会议等）；\n7. 反馈（对可能结果的考虑与反馈）。\n\n二、管理沟通对组织的作用（3 分，每点 1 分）：\n1. 沟通是高层管理者的核心任务；\n2. 有助于消除组织变革中的障碍；\n3. 有助于组织信息的正式传递，以及人员与群体间的情感交流。"}, {"id": "B-22", "paper": "B", "no": 22, "type": "short", "ch": "ch3", "score": 8, "s": "简述沟通主体的四种沟通策略，并说明自我沟通的三大艺术。", "ans": "【采分点：4 分 + 4 分 = 8 分】\n一、四种沟通策略（4 分，每点 1 分）：\n1. 告知策略：向对方叙述或解释信息或要求，要求对方接收信息；\n2. 说服策略：向对方建议做或不做的利弊，供对方决策参考；\n3. 征询策略：通过商议共同达到沟通目的，使执行方案得到受众认同；\n4. 参与策略：具有最大限度的合作性，通过共同讨论发现解决问题的办法。\n\n二、自我沟通的三大艺术（4 分）：\n1. 认识自我的艺术（1.5 分）：审视自我动机（社会性/纯正性/道德性）；静心审视物质自我、社会自我和精神自我；\n2. 提升自我的艺术（1.5 分）：修炼自我意识（价值定位/变革态度/人际需要/认知风格）；转换视角、开放心灵（换位思考、尊重他人、人所欲施于人、意识到自身成见）；\n3. 超越自我的艺术（1 分）：超越目标和愿景（不断否定「原我」）；以自我为目标。"}, {"id": "B-23", "paper": "B", "no": 23, "type": "short", "ch": "ch7", "score": 8, "s": "简述倾听的五大价值，以及倾听过程中存在的两大类障碍。", "ans": "【采分点：5 分 + 3 分 = 8 分】\n一、倾听的五大价值（5 分，每点 1 分）：\n1. 是对他人的一种激励；\n2. 有助于了解全部信息；\n3. 有助于改善相互关系；\n4. 是一种有效的解决问题的方式；\n5. 有助于帮助讲话者廓清思想。\n\n二、倾听的两大障碍（3 分）：\n1. 环境障碍（1.5 分）：干扰信息传递、影响沟通者心境（三维度：封闭性、氛围、对应关系）；\n2. 倾听者障碍（1.5 分）：急于发言、选择偏好、心理定势、厌倦情绪、消极身体语言、过于关注细节、武断、太注重演讲方式与个人外表。"}, {"id": "B-24", "paper": "B", "no": 24, "type": "short", "ch": "ch8", "score": 8, "s": "简述演讲的五类目的，以及演讲中的非语言技巧（包含肢体语言、声音技巧及空间物体安排）。", "ans": "【采分点：3 分 + 5 分 = 8 分】\n一、五类演讲目的（3 分，答全 5 类得 3 分）：\n1. 教育性演讲（传授知识技巧与培训）；\n2. 报告性演讲（提供资料与说明情况）；\n3. 鼓励性演讲（唤起热忱、激发工作积极性）；\n4. 说服性演讲（促成接受观点并采取行动）；\n5. 娱乐性演讲（营造轻松愉快气氛）。\n\n二、演讲中的非语言技巧（5 分）：\n1. 肢体语言 5 要素（2 分）：姿势、手势、身体移动、面部表情、眼神交流；\n2. 声音技巧 5 要素（2 分）：语调、语速、语汇、声音连接、发音；\n3. 空间和物体的安排（1 分）：座位方式、演讲者位置的高度和距离、物体摆设、演讲者着装等。"}, {"id": "B-25", "paper": "B", "no": 25, "type": "short", "ch": "ch13", "score": 8, "s": "简述文化层次论（洋葱模型）的三个层次，并写出有效跨文化沟通应做到的七条原则。", "ans": "【采分点：3 分 + 5 分 = 8 分】\n一、文化的洋葱模型三层次（3 分，每层 1 分）：\n1. 表层文化：通过外在物品表现，给人强烈的直接冲击，让人感知文化的存在和力量；\n2. 中层文化：一个社会的规范和价值观；\n3. 核心层文化：一个社会共同的关于「人为什么存在」的假设，最根深蒂固、不容置疑。\n\n二、有效跨文化沟通的 7 条原则（5 分，答全得 5 分，每缺 1 条扣 0.5–1 分）：\n1. 不假定别人与你享有共同的基本假设；\n2. 自己习以为常的行为可能只是特定文化的产物；\n3. 看似熟悉的行为在不同文化下可能有不同含义；\n4. 不假定你所听到的就是别人想表达的；\n5. 不假定你想说的就是别人听到的；\n6. 不必认可或接受不同行为，但要尝试理解；\n7. 大多数人的行为都是理性的，需探究其背后的理性。"}, {"id": "B-26", "paper": "B", "no": 26, "type": "scenario", "ch": "ch2", "score": 10, "s": "周明刚入职某大型国企研发中心，发现自己的直接上司刘主任办事极为严谨规范，任何请示都必须先按固定红头模板提交书面申请、走完审批签字流程才肯讨论内容；而分管研发的孙副总思维活跃，喜欢头脑风暴，经常鼓励大家抛开条条框框一起想新点子。最近周明有一个跨部门技术改进构想，既想向刘主任汇报立项，又想争取孙副总支持，甚至打算直接发微信找孙副总「越级汇报」。", "parts": ["（1）刘主任和孙副总分别属于教材中的哪类管理风格上司？各自对应的核心沟通策略是什么？（4 分）", "（2）周明打算直接「越级」找孙副总汇报存在什么风险？请结合「与上司沟通的 5 条建议」给他提出具体沟通方案。（6 分）"], "ans": "（1）管理风格与对应策略（4 分）：\n• 刘主任属于「官僚型」上司（1 分）→ 策略：「方法比内容重要」，注重沟通形式与书面审批流程规范（1 分）。\n• 孙副总属于「创新型」上司（1 分）→ 策略：让他们参与到问题解决中来，通过共同探讨激发创意共鸣（1 分）。\n\n（2）越级风险与改进方案（6 分）：\n• 风险提示（2 分）：越级沟通前未摸清直接上司（刘主任）与间接上司（孙副总）之间的关系，容易让重流程的刘主任感到被架空、产生抵触，反而阻碍项目落地。\n• 改进方案（结合与上司沟通 5 建议，4 分）：\n  ① 先充分掌握刘主任与孙副总的背景以及二人的协作关系，审慎评估自身作为新人的可信度与影响力；\n  ② 确保技术构想论证客观、深入且系统；\n  ③ 先按刘主任偏好的正规书面模板提交立项报告、走好规范流程，争取直接上司认可；\n  ④ 待刘主任同意并共同向孙副总汇报时，再预留开放讨论空间，邀请孙副总参与优化方案，实现双赢。"}, {"id": "B-27", "paper": "B", "no": 27, "type": "scenario", "ch": "ch8", "score": 10, "s": "你代表项目组在全公司季度大会上做新系统上线方案的说服性演讲。到了提问环节，财务部一位资深经理突然情绪激动地站起来打断道：「你们这套方案光算技术收益，根本没考虑财务核算切换的人力成本！要是月底对不上账，谁来担责？」台下瞬间安静，不少同事露出担忧神情。", "parts": ["（1）面对台下尖锐质疑，请写出教材中演讲「机智应答」的六步流程。（4 分）", "（2）请严格按这六步流程，模拟写出你的现场应对动作与完整回应话术。（6 分）"], "ans": "（1）机智应答六步流程（4 分）：\n① 仔细聆听 → ② 问题分类 → ③ 停顿思考 → ④ 复述/澄清/证实 → ⑤ 回答 → ⑥ 检查是否理解。\n\n（2）现场应对模拟（6 分，每步落地各 1 分）：\n• ① 仔细聆听：保持眼神交流、点头专注倾听，绝不打断或露出防御神态；\n• ② 问题分类：迅速判断这是关乎核心成本与切换风险的「实质性顾虑类」问题（非恶意挑衅）；\n• ③ 停顿思考：微笑停顿 2–3 秒稳住节奏，避免情绪化反击；\n• ④ 复述/澄清/证实：「非常感谢财务部王经理指出关键点！您最担心的是系统切换期会增加财务核算人力成本，以及月底对账的风险，我理解得对吗？」\n• ⑤ 回答：「这个问题我们已纳入上线方案：第一，切换首月采用新旧系统并行 14 天，并由技术组派 2 名专员驻场协助校验，不额外增加财务同事手动核算量；第二，系统内置自动勾稽脚本，已在测试库跑通 3 个月历史账目零误差。」\n• ⑥ 检查是否理解：「不知这套并行过渡与专人兜底方案是否解答了您的顾虑？会后我们也把详细对账测试报告发您审阅。」"}, {"id": "B-28", "paper": "B", "no": 28, "type": "case", "ch": "ch1", "score": 10, "s": "某连锁零售企业决定推行「数字化会员系统改革」。总部张总在一次 10 分钟的电话早会上口头向区域经理简单布置了任务，没有下发书面细则，也未征求一线店长意见。区域经理转达给各门店店长时，只强调「月底前必须完成 5000 个新会员注册，完不成扣绩效」。\n结果推行半个月后乱象频发：一线资深店长老赵（极具工作责任感、向来渴望得到专业认可）觉得总部根本不听基层声音、只顾下指标，产生了强烈心理抵触；门店员工在店长开会传达时，因工作环境嘈杂且店长急于发言、武断打断大家提问，导致很多人误解了积分规则，引发大量顾客投诉；总部直到月底看报表才发现注册量远不达标。", "parts": ["（1）请综合运用第 1、2、3、7 章知识（沟通 7 要素、两大障碍、渠道选择、受众心理需求、倾听障碍等），系统诊断本次改革沟通失灵的四大病根。（6 分）", "（2）如果你是张总，应如何重新设计一套有效的变革沟通改进方案？（4 分）"], "ans": "（1）沟通失灵的四大病根诊断（6 分，每点 1.5 分）：\n① 渠道与反馈要素缺失（第 1 章）：改革属于关键制度与指标传达，仅靠 10 分钟口头电话早会（无永久记录、易失真），未辅以书面正式渠道，且缺少过程「反馈」闭环，导致信息逐级失真。\n② 忽视客体心理需求与换位思考（第 1+2 章）：总部采用生硬的「告知+惩罚」方式，忽视了一线店长老赵属于「成就需要型」受众（渴望责任感认同与正面反馈），引发严重心理障碍与变革抵触。\n③ 沟通策略单一（第 3 章）：组织变革涉及多方利益，总部未采用「征询策略」或「参与策略」让一线参与方案完善，仅靠单向告知难以获得执行认同。\n④ 倾听环境与倾听者双重障碍（第 7 章）：门店嘈杂存在「环境障碍」，店长急于发言、武断打断属于典型「倾听者障碍」，致使规则误解未能及时澄清。\n\n（2）变革沟通改进方案（4 分，每点 1 分）：\n1. 优化渠道组合：重大变革规则与考核标准用「正式+书面」文件精准下发留存，配合「口头+群体」答疑会充分解释；\n2. 调整主体策略：在变革前期采用「征询/参与策略」，邀请资深店长参与试点与规则优化，消除组织变革障碍；\n3. 匹配客体激励：对老赵等成就需要型骨干充分认同其工作责任感、给予及时肯定与阶段反馈，把单纯扣绩效改为正向激励；\n4. 改善倾听与反馈机制：选安静环境召开复盘会，要求管理者践行积极倾听（搁置判断、开放提问、复述确认），并建立周度数据与一线问题反馈通道。"}, {"id": "E-1", "paper": "E", "no": 1, "type": "single", "ch": "ch1", "score": 2, "s": "沟通客体策略需要回答四个基本问题，下列不属于这四个问题的是（　）。", "o": ["受众是谁？", "他们了解什么？", "我能给受众什么？", "如何激发他们？"], "a": "C", "e": "「我能给受众什么？」属于沟通主体策略 3 问；客体策略 4 问为：受众是谁？了解什么？感觉如何？如何激发？"}, {"id": "E-2", "paper": "E", "no": 2, "type": "single", "ch": "ch1", "score": 2, "s": "关于口头沟通与书面沟通的比较，下列说法正确的是（　）。", "o": ["口头沟通容易永久记录和保存细节", "书面沟通表达效果比口头沟通更丰富", "口头沟通表达效果丰富，但不能永久记录", "书面沟通用词不如口头沟通精确"], "a": "C", "e": "书面沟通易记录和保存、把握细节、用词精确及时；口头沟通表达效果丰富，但不能永久记录。"}, {"id": "E-3", "paper": "E", "no": 3, "type": "single", "ch": "ch1", "score": 2, "s": "管理沟通对个体的核心作用体现在（　）。", "o": ["彻底消除所有组织冲突", "在一定程度上决定了管理者职业生涯的发展", "替代专业技术能力", "完全决定企业利润率"], "a": "B", "e": "第 1 章原文：对个体而言，沟通能力在一定程度上决定了管理者职业生涯的发展。"}, {"id": "E-4", "paper": "E", "no": 4, "type": "single", "ch": "ch2", "score": 2, "s": "按「信息处理方式」对受众进行分类时，教材划分的四种类型是（　）。", "o": ["成就型、交往型、权力型、实干型", "创新型、官僚型、整合型、实干型", "思考型、感觉型、直觉型、知觉型", "积极型、中性型、消极型、关键型"], "a": "C", "e": "受众三种分类维度：心理需求（成就/交往/权力）；信息处理方式（思考型、感觉型、直觉型、知觉型）；个体管理风格（创新/官僚/整合/实干）。"}, {"id": "E-5", "paper": "E", "no": 5, "type": "single", "ch": "ch2", "score": 2, "s": "在与下属沟通时，管理者应依据下属的哪一对核心特征来选择沟通策略？（　）", "o": ["学历—年龄", "能力—意愿", "职位—工龄", "性格—外貌"], "a": "B", "e": "第 2 章与下属沟通策略：根据下属的「能力—意愿」特征选择沟通策略。"}, {"id": "E-6", "paper": "E", "no": 6, "type": "single", "ch": "ch2", "score": 2, "s": "针对心理需求属于「交往需要型」的受众，最合适的沟通策略是（　）。", "o": ["以交朋友的方式沟通，关注建立良好的人际关系", "采用咨询和建议的方式，认同其职责", "只谈客观数据和绩效考核", "保持严肃距离感以树立权威"], "a": "A", "e": "交往需要型受众看重情感联结，应以交朋友的方式沟通，关注建立良好的人际关系。"}, {"id": "E-7", "paper": "E", "no": 7, "type": "single", "ch": "ch3", "score": 2, "s": "在沟通主体可信度的五个维度中，构成沟通者可信度的「内在要求」是（　）。", "o": ["外表形象", "身份地位", "专门技术水平和素质", "共同价值"], "a": "C", "e": "第 3 章原文：专门技术水平和素质（知识能力）是构成沟通者可信度的内在要求；外表形象是产生吸引力的外在因素。"}, {"id": "E-8", "paper": "E", "no": 8, "type": "single", "ch": "ch3", "score": 2, "s": "在自我沟通「提升自我的艺术」中，修炼自我意识不包括下列哪一方面？（　）", "o": ["自我价值定位", "面临变革的态度", "人际需要的判断", "外部奖惩制度设计"], "a": "D", "e": "修炼自我意识四方面：自我价值定位、面临变革的态度、人际需要的判断、认知风格的确立。"}, {"id": "E-9", "paper": "E", "no": 9, "type": "single", "ch": "ch4", "score": 2, "s": "沟通信息的组织与安排需要统筹四大策略，下列不属于这四大策略的是（　）。", "o": ["信息组织策略", "信息表达策略", "导向定位策略", "渠道控制策略"], "a": "D", "e": "第 4 章四大信息策略：信息组织策略、信息表达策略、导向定位策略、情感尊重策略。"}, {"id": "E-10", "paper": "E", "no": 10, "type": "single", "ch": "ch4", "score": 2, "s": "在信息表达策略中，通过强调句子关键词、选用有想象力的词语、善用类比突出主题，这体现了（　）。", "o": ["全面对称", "简明清晰", "具体生动", "谈话连贯"], "a": "C", "e": "具体生动要求语言具体生动活泼，强调关键词，选用有想象力的词语，通过类比突出主题。"}, {"id": "E-11", "paper": "E", "no": 11, "type": "single", "ch": "ch6", "score": 2, "s": "下列选项中，完整概括了面谈五大特征的是（　）。", "o": ["目的性、计划性、控制性、双向性、即时性", "正式性、书面性、单向性、延时性、规范性", "随机性、开放性、情感性、群体性、持久性", "保密性、权威性、结构性、反馈性、书面性"], "a": "A", "e": "第 6 章面谈五大特征：目的性、计划性、控制性、双向性、即时性。"}, {"id": "E-12", "paper": "E", "no": 12, "type": "single", "ch": "ch6", "score": 2, "s": "在面谈计划的第五阶段「预期对方问题并准备回答」中，教材建议采用的分析工具是（　）。", "o": ["SWOT", "5W1H", "KISS", "PDCA"], "a": "B", "e": "面谈计划第五阶段要求认真计划 5W1H（Why、Who、When、Where、What、How）。"}, {"id": "E-13", "paper": "E", "no": 13, "type": "single", "ch": "ch7", "score": 2, "s": "教材指出，高层管理者最可能缺失、却又最重要的沟通技能是（　）。", "o": ["书面写作", "倾听技能", "公开演讲", "投影制作"], "a": "B", "e": "第 7 章原文：倾听是高层管理者最可能缺失、却又最重要的沟通技能。"}, {"id": "E-14", "paper": "E", "no": 14, "type": "single", "ch": "ch7", "score": 2, "s": "在积极倾听「听」的技巧中，为了不因先入为主而扭曲对方意思，倾听者应当学会（　）。", "o": ["抢先总结", "搁置判断", "频繁打断", "关注外表"], "a": "B", "e": "「听」的技巧包括：专心投入、不因外表或演讲方式分心、学会搁置判断、专心听取要点/证据/技巧。"}, {"id": "E-15", "paper": "E", "no": 15, "type": "single", "ch": "ch8", "score": 2, "s": "某公司销售总监在季度誓师大会上激情致辞，旨在唤起团队行动的自然欲望与热忱、激发工作积极性。该演讲属于（　）。", "o": ["教育性演讲", "报告性演讲", "鼓励性演讲", "娱乐性演讲"], "a": "C", "e": "鼓励性演讲旨在唤起受众行动的自然欲望和热忱，激发工作积极性。"}, {"id": "E-16", "paper": "E", "no": 16, "type": "single", "ch": "ch13", "score": 2, "s": "在霍夫斯泰德文化维度中，某种文化下人们危机感与进取心强、易形成努力工作的内心冲动，这体现了（　）。", "o": ["低不确定性规避", "高不确定性规避", "低权力距离", "女性度"], "a": "B", "e": "高不确定性规避者具有高度危机感与进取心，易形成努力工作的内心冲动；低规避者普遍有安全感、态度放松并鼓励冒险。"}, {"id": "E-17", "paper": "E", "no": 17, "type": "judge", "ch": "ch2", "score": 1, "s": "与下属沟通的三大障碍包括：对下行沟通的不重视、上下级之间信息不对称、具体沟通方式方法不当。", "a": true, "e": "第 2 章原文：与下属沟通的三大障碍即上述三项。"}, {"id": "E-18", "paper": "E", "no": 18, "type": "judge", "ch": "ch3", "score": 1, "s": "「说服策略」是指向对方建议做或不做的利弊，供对方决策参考。", "a": true, "e": "第 3 章四种沟通策略中，说服策略即向对方建议做或不做的利弊，供对方决策参考。"}, {"id": "E-19", "paper": "E", "no": 19, "type": "judge", "ch": "ch4", "score": 1, "s": "信息组织策略包含四步：明确沟通目标、把握论据观点、合理组织内容、关注逻辑结构。", "a": true, "e": "第 4 章信息组织策略四要点完全准确。"}, {"id": "E-20", "paper": "E", "no": 20, "type": "judge", "ch": "ch6", "score": 1, "s": "面谈开始的两个原则是：尽量开诚布公；尽量以「建立和睦的关系」开始。", "a": true, "e": "第 6 章面谈实施开始两原则：尽量开诚布公；尽量以建立和睦的关系开始。"}, {"id": "E-21", "paper": "E", "no": 21, "type": "judge", "ch": "ch7", "score": 1, "s": "在积极倾听中，「提问」技巧的核心是连续追问对方隐私，以验证对方是否说谎。", "a": false, "e": "积极倾听「提问」技巧的核心是：用自己的词汇解释讲话者内容、表达对对方感受的认同、适当概括重述以综合处理信息。"}, {"id": "E-22", "paper": "E", "no": 22, "type": "judge", "ch": "ch8", "score": 1, "s": "演讲结尾策略包括：做总结、前后呼应、以行动方案结尾、以强调受众的收益结尾。", "a": true, "e": "第 8 章演讲结尾四大策略完全准确。"}, {"id": "E-23", "paper": "E", "no": 23, "type": "judge", "ch": "ch8", "score": 1, "s": "演讲中的「着装」和「座位安排方式」不属于非语言技巧的范畴。", "a": false, "e": "演讲非语言技巧第三块「空间和物体的安排」明确包含座位安排方式、演讲者位置的高度和距离、物体摆设、演讲者着装等。"}, {"id": "E-24", "paper": "E", "no": 24, "type": "judge", "ch": "ch13", "score": 1, "s": "跨文化沟通中的「沉默和语言节奏」属于非言语沟通差异的范畴。", "a": true, "e": "第 13 章非言语沟通差异包含：目光接触、面部表情、手势和触碰、身体空间运用、沉默和语言节奏。"}];
+    const BANK_BY_ID = Object.fromEntries(BANK.map(q => [q.id, q]));
+
+    const STORAGE_KEY = 'mgmt_comm_quiz_v1';
+    const store = {
+      _saving: false,
+      _pending: null,
+      _retryTimer: null,
+      _apiAvailable: false,
+      defaultData() {
+        return { savedAt: 0, history: {}, wrong: [], fav: [], notes: {}, sessions: {}, activeSessionKey: null, lastTab: 'home', activeChapter: 'ch1' };
+      },
+      normalize(d) {
+        const base = this.defaultData();
+        if (!d || typeof d !== 'object') return base;
+        return {
+          savedAt: typeof d.savedAt === 'number' ? d.savedAt : 0,
+          history: d.history && typeof d.history === 'object' ? d.history : {},
+          wrong: Array.isArray(d.wrong) ? d.wrong : [],
+          fav: Array.isArray(d.fav) ? d.fav : [],
+          notes: d.notes && typeof d.notes === 'object' ? d.notes : {},
+          sessions: d.sessions && typeof d.sessions === 'object' ? d.sessions : {},
+          activeSessionKey: typeof d.activeSessionKey === 'string' ? d.activeSessionKey : null,
+          lastTab: typeof d.lastTab === 'string' ? d.lastTab : 'home',
+          activeChapter: typeof d.activeChapter === 'string' ? d.activeChapter : 'ch1'
+        };
+      },
+      _score(d) {
+        if (!d) return 0;
+        let ans = 0;
+        Object.values(d.sessions || {}).forEach(s => { if (s && s.answers) ans += Object.keys(s.answers).length; });
+        const notes = Object.values(d.notes || {}).reduce((acc, v) => acc + String(v || '').trim().length, 0);
+        return ans * 100 + notes + Object.keys(d.history || {}).length * 50;
+      },
+      _mergePreferNewer(srv, loc) {
+        if (!srv && !loc) return this.defaultData();
+        if (!srv) return loc;
+        if (!loc) return srv;
+        const srvScore = this._score(srv);
+        const locScore = this._score(loc);
+        const pickLocal = (loc.savedAt > srv.savedAt && locScore >= srvScore) || (locScore > srvScore && loc.savedAt >= srv.savedAt);
+        const primary = pickLocal ? loc : srv;
+        const secondary = pickLocal ? srv : loc;
+        const mergedNotes = { ...secondary.notes };
+        Object.entries(primary.notes || {}).forEach(([k, v]) => {
+          if (String(v || '').trim() || !mergedNotes[k]) mergedNotes[k] = v;
+        });
+        return this.normalize({ ...primary, notes: mergedNotes });
+      },
+      _setStatus(ok, text) {
+        const ind = document.getElementById('saveIndicator');
+        if (!ind) return;
+        ind.textContent = text;
+        ind.style.color = ok ? 'var(--success)' : 'var(--warning)';
+      },
+      async load() {
+        let srv = null, loc = null;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) loc = this.normalize(JSON.parse(raw));
+        } catch (e) {}
+        if (location.protocol.startsWith('http')) {
+          try {
+            const res = await fetch('/api/progress', { cache: 'no-store' });
+            const ct = res.headers.get('content-type') || '';
+            if (res.ok && ct.includes('application/json')) {
+              this._apiAvailable = true;
+              srv = this.normalize(await res.json());
+            }
+          } catch (e) {}
+        }
+        if (!this._apiAvailable) {
+          this._setStatus(true, '✓ 浏览器实时存档已开启');
+        }
+        const merged = this._mergePreferNewer(srv, loc);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
+        if (this._apiAvailable && loc && (!srv || this._score(merged) > this._score(srv))) {
+          this.save(merged);
+        }
+        return merged;
+      },
+      save(data, { forceReset = false, beacon = false } = {}) {
+        data.savedAt = Date.now();
+        const payloadObj = forceReset ? { ...data, _forceReset: true } : data;
+        const payload = JSON.stringify(payloadObj);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+        if (!this._apiAvailable) {
+          const now = new Date();
+          const ts = [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+          this._setStatus(true, `✓ 已实时保存到浏览器 (${ts})`);
+          return;
+        }
+        if (beacon && navigator.sendBeacon) {
+          try {
+            navigator.sendBeacon('/api/progress', new Blob([payload], { type: 'application/json' }));
+            return;
+          } catch (e) {}
+        }
+        this._pending = payload;
+        if (!this._saving) this._flush();
+      },
+      async _flush() {
+        if (this._saving || !this._pending) return;
+        this._saving = true;
+        const payload = this._pending;
+        this._pending = null;
+        try {
+          const r = await fetch('/api/progress', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload
+          });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const now = new Date();
+          const ts = [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+          this._setStatus(true, `✓ 已实时保存到本地 (${ts})`);
+          if (this._retryTimer) { clearTimeout(this._retryTimer); this._retryTimer = null; }
+        } catch (e) {
+          this._setStatus(false, '⚠️ 已暂存浏览器，正在重连本地服务...');
+          if (!this._pending) this._pending = payload;
+          if (!this._retryTimer) {
+            this._retryTimer = setTimeout(() => { this._retryTimer = null; this._flush(); }, 2500);
+          }
+        } finally {
+          this._saving = false;
+          if (this._pending && !this._retryTimer) this._flush();
+        }
+      }
+    };
+
+    const state = {
+      persisted: store.defaultData(),
+      tab: 'home',
+      activeChapter: 'ch1',
+      session: null,
+      sheetFilter: 'all'
+    };
+
+    (function initTheme() {
+      const savedTheme = localStorage.getItem('mgmt_comm_theme');
+      if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+      document.getElementById('themeBtn').onclick = () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        const next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('mgmt_comm_theme', next);
+      };
+    })();
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function chapterName(id) { return (CHAPTERS.find(c => c.id === id) || {}).name || id; }
+    function isObj(q) { return q.type === 'single' || q.type === 'judge'; }
+    function isAnswered(ua) {
+      if (ua === undefined || ua === null || ua === '') return false;
+      if (Array.isArray(ua) && ua.length === 0) return false;
+      return true;
+    }
+    function checkCorrect(q, v) {
+      if (!isAnswered(v)) return null;
+      if (q.type === 'single') return v === q.a;
+      if (q.type === 'judge') return v === q.a;
+      return v === 'mastered';
+    }
+    function formatTime(sec) {
+      const s = Math.max(0, sec);
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function persistCurrentSession(opts = {}) {
+      state.persisted.lastTab = state.tab;
+      state.persisted.activeChapter = state.activeChapter;
+      if (state.session) {
+        const ses = state.session;
+        state.persisted.sessions[ses.key] = {
+          key: ses.key, tab: state.tab, title: ses.title, mode: ses.mode,
+          listIds: ses.list.map(q => q.id), idx: ses.idx, answers: ses.answers,
+          revealed: ses.revealed, submitted: ses.submitted,
+          filterWrongOnly: ses.filterWrongOnly, timerSec: ses.timerSec, updatedAt: Date.now()
+        };
+        state.persisted.activeSessionKey = ses.key;
+      } else {
+        state.persisted.activeSessionKey = null;
+      }
+      store.save(state.persisted, opts);
+    }
+
+    function recordOutcome(qid, ok) {
+      state.persisted.history[qid] = ok;
+      if (ok === false && !state.persisted.wrong.includes(qid)) state.persisted.wrong.push(qid);
+      persistCurrentSession();
+    }
+    function removeWrong(qid) {
+      state.persisted.wrong = state.persisted.wrong.filter(id => id !== qid);
+      persistCurrentSession();
+      render();
+    }
+    function toggleFav(qid) {
+      const i = state.persisted.fav.indexOf(qid);
+      if (i === -1) state.persisted.fav.push(qid); else state.persisted.fav.splice(i, 1);
+      persistCurrentSession();
+      render();
+    }
+    function stopTimer() {
+      if (state.session && state.session.timerId) { clearInterval(state.session.timerId); state.session.timerId = null; }
+    }
+    function attachExamTimer() {
+      const ses = state.session;
+      if (!ses || ses.mode !== 'exam' || ses.submitted) return;
+      stopTimer();
+      ses.timerId = setInterval(() => {
+        if (!state.session || state.session.submitted) { stopTimer(); return; }
+        state.session.timerSec--;
+        const el = document.getElementById('examTimer');
+        if (el) el.textContent = formatTime(state.session.timerSec);
+        if (state.session.timerSec % 5 === 0) persistCurrentSession();
+        if (state.session.timerSec <= 0) submitExam();
+      }, 1000);
+    }
+
+    function restoreSessionByKey(key) {
+      const saved = state.persisted.sessions[key];
+      if (!saved || !Array.isArray(saved.listIds) || !saved.listIds.length) return false;
+      const list = saved.listIds.map(id => BANK_BY_ID[id]).filter(Boolean);
+      if (!list.length) return false;
+      stopTimer();
+      state.sheetFilter = 'all';
+      state.tab = saved.tab || state.tab;
+      state.session = {
+        key: saved.key, title: saved.title, mode: saved.mode || 'practice', list,
+        idx: Math.min(saved.idx || 0, list.length - 1),
+        answers: saved.answers || {}, revealed: saved.revealed || {},
+        submitted: !!saved.submitted, filterWrongOnly: !!saved.filterWrongOnly,
+        timerSec: typeof saved.timerSec === 'number' ? saved.timerSec : 120 * 60, timerId: null
+      };
+      attachExamTimer();
+      persistCurrentSession();
+      render();
+      return true;
+    }
+
+    function startSession({ key, title, list, mode = 'practice', shuffle = false, forceFresh = false }) {
+      const sesKey = key || `${state.tab}:${mode}`;
+      if (!forceFresh && !shuffle && state.persisted.sessions[sesKey]) {
+        const saved = state.persisted.sessions[sesKey];
+        if (saved.mode === mode && Array.isArray(saved.listIds) && saved.listIds.length) {
+          if (restoreSessionByKey(sesKey)) return;
+        }
+      }
+      stopTimer();
+      state.sheetFilter = 'all';
+      const items = shuffle ? [...list].sort(() => Math.random() - 0.5) : [...list];
+      state.session = {
+        key: sesKey, title, mode, list: items, idx: 0, answers: {},
+        revealed: {}, submitted: false, filterWrongOnly: false, timerSec: 120 * 60, timerId: null
+      };
+      attachExamTimer();
+      persistCurrentSession();
+      render();
+    }
+
+    function submitExam() {
+      const ses = state.session;
+      if (!ses || ses.submitted) return;
+      stopTimer();
+      ses.submitted = true;
+      ses.list.forEach(q => { if (isObj(q)) recordOutcome(q.id, checkCorrect(q, ses.answers[q.id]) === true); });
+      persistCurrentSession();
+      render();
+    }
+
+    function renderTopBar() {
+      const hist = state.persisted.history;
+      const done = Object.keys(hist);
+      const right = done.filter(id => hist[id] === true).length;
+      const acc = done.length ? Math.round((right / done.length) * 100) : 0;
+      const subjTotal = BANK.filter(q => !isObj(q)).length;
+      document.getElementById('topStats').innerHTML = `
+        <span class="pill">已刷 ${done.length}/${BANK.length}</span>
+        <span class="pill pill-ok">正确率 ${acc}%</span>
+        <span class="pill pill-err">错题 ${state.persisted.wrong.length}</span>
+        <span class="pill pill-warn">收藏 ${state.persisted.fav.length}</span>
+      `;
+      const tabs = [
+        { id: 'home', label: '🏠 总览' },
+        { id: 'paperA', label: '📝 模拟卷 A (28题)' },
+        { id: 'paperB', label: '📝 模拟卷 B (28题)' },
+        { id: 'chapter', label: '🎯 按章专项' },
+        { id: 'subjective', label: `✍️ 主观题自测 (${subjTotal}题)` },
+        { id: 'wrong', label: `🔥 错题本 (${state.persisted.wrong.length})` },
+        { id: 'fav', label: `⭐ 收藏夹 (${state.persisted.fav.length})` }
+      ];
+      document.getElementById('navTabs').innerHTML = tabs.map(t =>
+        `<button data-tab="${t.id}" class="tab-btn ${state.tab === t.id ? 'active' : ''}">${t.label}</button>`
+      ).join('');
+      document.querySelectorAll('#navTabs button').forEach(btn => {
+        btn.onclick = () => {
+          const next = btn.dataset.tab;
+          if (state.session) persistCurrentSession();
+          stopTimer();
+          state.tab = next;
+          state.session = null;
+          if (next === 'paperA') {
+            const ex = state.persisted.sessions['paperA:exam'];
+            const pr = state.persisted.sessions['paperA:practice'];
+            if (ex && Object.keys(ex.answers || {}).length > 0 && (!pr || (ex.updatedAt || 0) >= (pr.updatedAt || 0))) {
+              restoreSessionByKey('paperA:exam'); return;
+            }
+            startSession({ key: 'paperA:practice', title: '模拟卷 A · 期末全真卷一（28 题 · 100 分）', list: BANK.filter(q => q.paper === 'A'), mode: 'practice' }); return;
+          }
+          if (next === 'paperB') {
+            const ex = state.persisted.sessions['paperB:exam'];
+            const pr = state.persisted.sessions['paperB:practice'];
+            if (ex && Object.keys(ex.answers || {}).length > 0 && (!pr || (ex.updatedAt || 0) >= (pr.updatedAt || 0))) {
+              restoreSessionByKey('paperB:exam'); return;
+            }
+            startSession({ key: 'paperB:practice', title: '模拟卷 B · 期末全真卷二（28 题 · 100 分）', list: BANK.filter(q => q.paper === 'B'), mode: 'practice' }); return;
+          }
+          if (next === 'subjective') {
+            startSession({ key: 'subjective', title: '主观题专项（简答 + 情景模拟 + 案例分析）', list: BANK.filter(q => !isObj(q)), mode: 'practice' }); return;
+          }
+          if (next === 'wrong') {
+            const w = BANK.filter(q => state.persisted.wrong.includes(q.id));
+            if (w.length) { startSession({ key: 'wrong', title: '🔥 错题本专项重刷', list: w, mode: 'practice', forceFresh: true }); return; }
+          }
+          if (next === 'fav') {
+            const f = BANK.filter(q => state.persisted.fav.includes(q.id));
+            if (f.length) { startSession({ key: 'fav', title: '⭐ 收藏夹重点回顾', list: f, mode: 'practice', forceFresh: true }); return; }
+          }
+          persistCurrentSession();
+          render();
+        };
+      });
+    }
+
+    function renderHome() {
+      const hist = state.persisted.history;
+      const recent = Object.values(state.persisted.sessions || {})
+        .filter(s => s && Array.isArray(s.listIds) && s.listIds.length)
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
+
+      const resumeBanner = recent ? `
+        <section class="card p-3 row soft-pri">
+          <div>
+            <div style="font-size:12px; font-weight:700; color:var(--primary);">📌 已实时保存上次进度</div>
+            <div style="font-size:14px; font-weight:700; margin-top:2px;">${esc(recent.title)} · 第 ${(recent.idx || 0) + 1}/${recent.listIds.length} 题（已答 ${Object.keys(recent.answers || {}).length} 题）</div>
+          </div>
+          <button id="resumeRecentBtn" class="btn btn-pri">▶ 继续刷题</button>
+        </section>` : '';
+
+      const pADone = state.persisted.sessions['paperA:practice'] ? Object.keys(state.persisted.sessions['paperA:practice'].answers || {}).length : 0;
+      const pAExam = state.persisted.sessions['paperA:exam'];
+      const pAExamDone = pAExam ? Object.keys(pAExam.answers || {}).length : 0;
+      const pBDone = state.persisted.sessions['paperB:practice'] ? Object.keys(state.persisted.sessions['paperB:practice'].answers || {}).length : 0;
+      const pBExam = state.persisted.sessions['paperB:exam'];
+      const pBExamDone = pBExam ? Object.keys(pBExam.answers || {}).length : 0;
+
+      const chCards = CHAPTERS.map(c => {
+        const qs = BANK.filter(q => q.ch === c.id);
+        const done = qs.filter(q => hist[q.id] !== undefined).length;
+        const ok = qs.filter(q => hist[q.id] === true).length;
+        const pct = qs.length ? Math.round((done / qs.length) * 100) : 0;
+        const acc = done ? Math.round((ok / done) * 100) : 0;
+        const sv = state.persisted.sessions[`ch:${c.id}`];
+        const lbl = sv && Object.keys(sv.answers || {}).length ? `继续 (${(sv.idx || 0) + 1}/${sv.listIds.length})` : '顺序刷题';
+        return `
+          <div class="card p-3 col" style="justify-content:space-between;">
+            <div>
+              <div class="row"><strong>${c.name}</strong><span class="pill">${qs.length} 题</span></div>
+              <p class="sub" style="margin-top:4px;">${c.desc}</p>
+            </div>
+            <div class="col" style="gap:6px;">
+              <div class="row" style="font-size:12px; color:var(--muted);"><span>进度 ${done}/${qs.length}</span><span>正确率 ${done ? acc + '%' : '—'}</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+              <div class="row-gap" style="padding-top:4px;">
+                <button data-ch-start="${c.id}" data-shuffle="0" class="btn btn-pri" style="flex:1;">${lbl}</button>
+                <button data-ch-start="${c.id}" data-shuffle="1" class="btn btn-sec" style="flex:1;">乱序抽刷</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('mainView').innerHTML = `
+        ${resumeBanner}
+        <section class="grid-2">
+          <div class="card p-4 col">
+            <div class="row"><span class="pill pill-pri">严格对齐考纲 · 满分 100 分</span><span class="sub">${pADone ? `已答 ${pADone}/28 题` : '28 题 · 120 分钟'}</span></div>
+            <div><strong style="font-size:16px;">模拟卷 A · 期末全真卷一</strong><p class="sub">单选 10(20分) · 判断 10(10分) · 简答 5(40分) · 情景 2(实干型上司 + 向下批评话术) · 案例 1(跨文化霍氏五维)</p></div>
+            <div class="row-gap"><button id="startAPractice" class="btn btn-pri" style="flex:1;">${pADone ? `继续刷题 (${pADone}/28)` : '刷题模式（即时解析）'}</button><button id="startAExam" class="btn btn-sec" style="flex:1;">${pAExamDone ? (pAExam.submitted ? `查看模考卷 (${pAExamDone}/28)` : `继续模考 (${pAExamDone}/28)`) : '模考模式（限时交卷）'}</button></div>
+          </div>
+          <div class="card p-4 col">
+            <div class="row"><span class="pill pill-pri">全新不重复 · 满分 100 分</span><span class="sub">${pBDone ? `已答 ${pBDone}/28 题` : '28 题 · 120 分钟'}</span></div>
+            <div><strong style="font-size:16px;">模拟卷 B · 期末全真卷二</strong><p class="sub">单选 10(20分) · 判断 10(10分) · 简答 5(40分) · 情景 2(官僚/创新上司 + 演讲质疑应答) · 案例 1(组织变革沟通失灵)</p></div>
+            <div class="row-gap"><button id="startBPractice" class="btn btn-pri" style="flex:1;">${pBDone ? `继续刷题 (${pBDone}/28)` : '刷题模式（即时解析）'}</button><button id="startBExam" class="btn btn-sec" style="flex:1;">${pBExamDone ? (pBExam.submitted ? `查看模考卷 (${pBExamDone}/28)` : `继续模考 (${pBExamDone}/28)`) : '模考模式（限时交卷）'}</button></div>
+          </div>
+        </section>
+        <section class="card p-3 row">
+          <div class="row-gap">
+            <button id="btnSprint20" class="btn btn-pri">🎲 随机抽 20 题冲刺</button>
+            <button id="btnExtra24" class="btn btn-sec">✨ 教材高频补充 24 题</button>
+            <button id="btnGoSubj" class="btn btn-sec">✍️ 专练主观大题 (70分大头)</button>
+            <button id="btnGoWrong" class="btn pill-err">🔥 专刷错题本 (${state.persisted.wrong.length})</button>
+          </div>
+          <button id="btnResetAll" class="btn btn-outline">清空全部记录</button>
+        </section>
+        <section class="col">
+          <div class="row"><strong>按章节专项刷题（覆盖第 1、2、3、4、6、7、8、13 章）</strong><span class="sub">快捷键：1-4 / A-D 选答 · 1/T 2/F 判断 · Enter 下题 · ←/→ 切题</span></div>
+          <div class="grid-3">${chCards}</div>
+        </section>`;
+
+      if (recent) document.getElementById('resumeRecentBtn').onclick = () => restoreSessionByKey(recent.key);
+      document.getElementById('startAPractice').onclick = () => { state.tab = 'paperA'; startSession({ key: 'paperA:practice', title: '模拟卷 A · 期末全真卷一（刷题模式）', list: BANK.filter(q => q.paper === 'A'), mode: 'practice' }); };
+      document.getElementById('startAExam').onclick = () => { state.tab = 'paperA'; startSession({ key: 'paperA:exam', title: '模拟卷 A · 期末全真卷一（120 分钟模考）', list: BANK.filter(q => q.paper === 'A'), mode: 'exam' }); };
+      document.getElementById('startBPractice').onclick = () => { state.tab = 'paperB'; startSession({ key: 'paperB:practice', title: '模拟卷 B · 期末全真卷二（刷题模式）', list: BANK.filter(q => q.paper === 'B'), mode: 'practice' }); };
+      document.getElementById('startBExam').onclick = () => { state.tab = 'paperB'; startSession({ key: 'paperB:exam', title: '模拟卷 B · 期末全真卷二（120 分钟模考）', list: BANK.filter(q => q.paper === 'B'), mode: 'exam' }); };
+      document.getElementById('btnSprint20').onclick = () => { state.tab = 'chapter'; startSession({ key: 'sprint20', title: '🎲 全库客观题随机 20 题冲刺', list: BANK.filter(isObj).sort(() => Math.random() - 0.5).slice(0, 20), mode: 'practice', forceFresh: true }); };
+      document.getElementById('btnExtra24').onclick = () => { state.tab = 'chapter'; startSession({ key: 'extra24', title: '✨ 教材高频考点补充 24 题', list: BANK.filter(q => q.paper === 'E'), mode: 'practice' }); };
+      document.getElementById('btnGoSubj').onclick = () => { state.tab = 'subjective'; startSession({ key: 'subjective', title: '✍️ 主观题专项（简答 + 情景模拟 + 案例分析）', list: BANK.filter(q => !isObj(q)), mode: 'practice' }); };
+      document.getElementById('btnGoWrong').onclick = () => { state.tab = 'wrong'; const w = BANK.filter(q => state.persisted.wrong.includes(q.id)); if (w.length) startSession({ key: 'wrong', title: '🔥 错题本专项重刷', list: w, mode: 'practice', forceFresh: true }); else render(); };
+      document.getElementById('btnResetAll').onclick = () => {
+        if (!confirm('确定要清空全部刷题记录、错题本和主观题笔记吗？此操作不可撤销。')) return;
+        state.persisted = store.defaultData(); state.session = null; store.save(state.persisted, { forceReset: true }); render();
+      };
+      document.querySelectorAll('[data-ch-start]').forEach(btn => {
+        btn.onclick = () => {
+          const ch = btn.dataset.chStart, shuf = btn.dataset.shuffle === '1';
+          state.tab = 'chapter'; state.activeChapter = ch;
+          startSession({ key: shuf ? `ch:${ch}:shuf` : `ch:${ch}`, title: `${chapterName(ch)}（${shuf ? '乱序' : '顺序'}）`, list: BANK.filter(q => q.ch === ch), mode: 'practice', shuffle: shuf, forceFresh: shuf });
+        };
+      });
+    }
+
+    function renderChapterSelector() {
+      const curQs = BANK.filter(q => q.ch === state.activeChapter);
+      const objQs = curQs.filter(isObj);
+      document.getElementById('mainView').innerHTML = `
+        <div class="card p-4 col">
+          <strong>选择要刷的章节</strong>
+          <div class="grid-3">${CHAPTERS.map(c => `<button data-pick-ch="${c.id}" class="card p-3 ${state.activeChapter === c.id ? 'soft-pri' : ''}" style="text-align:left;"><strong>${c.name}</strong><div class="sub">${BANK.filter(q => q.ch === c.id).length} 题 · ${c.desc}</div></button>`).join('')}</div>
+          <div class="row-gap" style="border-top:1px solid var(--card-border); padding-top:12px;">
+            <button id="chAllSeq" class="btn btn-pri">刷本章全部 ${curQs.length} 题</button>
+            <button id="chObjShuf" class="btn btn-sec">乱序刷本章客观题 (${objQs.length} 题)</button>
+            <button id="allObjShuf" class="btn btn-sec">全库客观题乱序刷 (${BANK.filter(isObj).length} 题)</button>
+          </div>
+        </div>`;
+      document.querySelectorAll('[data-pick-ch]').forEach(b => b.onclick = () => { state.activeChapter = b.dataset.pickCh; persistCurrentSession(); render(); });
+      document.getElementById('chAllSeq').onclick = () => startSession({ key: `ch:${state.activeChapter}`, title: `${chapterName(state.activeChapter)} · 全部题`, list: curQs });
+      document.getElementById('chObjShuf').onclick = () => startSession({ key: `ch:${state.activeChapter}:objshuf`, title: `${chapterName(state.activeChapter)} · 客观题乱序`, list: objQs, shuffle: true, forceFresh: true });
+      document.getElementById('allObjShuf').onclick = () => startSession({ key: 'all:objshuf', title: '全库客观题乱序刷题', list: BANK.filter(isObj), shuffle: true, forceFresh: true });
+    }
+
+    function renderEmpty(icon, title, sub) {
+      document.getElementById('mainView').innerHTML = `
+        <div class="card p-4 col" style="text-align:center; padding:40px 16px; align-items:center;">
+          <div style="font-size:32px;">${icon}</div><strong>${title}</strong><p class="sub">${sub}</p>
+          <button id="backHomeEmpty" class="btn btn-pri">返回总览开始刷题</button>
+        </div>`;
+      document.getElementById('backHomeEmpty').onclick = () => { state.tab = 'home'; state.session = null; persistCurrentSession(); render(); };
+    }
+
+    function renderExamReport(ses) {
+      let objScore = 0, objMax = 0, rightCnt = 0, wrongCnt = 0;
+      const bt = { single: { ok: 0, tot: 0, s: 0, m: 0 }, judge: { ok: 0, tot: 0, s: 0, m: 0 } };
+      ses.list.forEach(q => {
+        if (!isObj(q)) return;
+        objMax += q.score; bt[q.type].tot++; bt[q.type].m += q.score;
+        if (checkCorrect(q, ses.answers[q.id]) === true) { objScore += q.score; rightCnt++; bt[q.type].ok++; bt[q.type].s += q.score; } else wrongCnt++;
+      });
+      const rate = (rightCnt + wrongCnt) ? Math.round((rightCnt / (rightCnt + wrongCnt)) * 100) : 0;
+      return `
+        <div class="card p-4 col">
+          <div class="row">
+            <div><span class="pill pill-pri">模考交卷报告</span><div style="font-size:16px; font-weight:700; margin-top:6px;">客观题得分：${objScore} / ${objMax} 分（正确率 ${rate}%）</div><p class="sub">所有客观错题已自动收入错题本；主观题（70 分：简答 40 + 情景 20 + 案例 10）请逐题对照采分点自评。</p></div>
+            <div class="row-gap">
+              <button id="toggleWrongFilter" class="btn ${ses.filterWrongOnly ? 'btn-pri' : 'pill-err'}">${ses.filterWrongOnly ? '查看全部题目' : `仅看错题 (${wrongCnt})`}</button>
+              <button id="retryExamBtn" class="btn btn-sec">重新作答</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="box-side"><div class="sub">单项选择题（20 分）</div><strong>${bt.single.s}/${bt.single.m} 分（对 ${bt.single.ok}/${bt.single.tot}）</strong></div>
+            <div class="box-side"><div class="sub">判断题（10 分）</div><strong>${bt.judge.s}/${bt.judge.m} 分（对 ${bt.judge.ok}/${bt.judge.tot}）</strong></div>
+          </div>
+        </div>`;
+    }
+
+    function renderQuiz() {
+      const ses = state.session;
+      const visible = (ses.submitted && ses.filterWrongOnly)
+        ? ses.list.filter(q => isObj(q) && checkCorrect(q, ses.answers[q.id]) !== true)
+        : ses.list;
+      if (!visible.length) {
+        document.getElementById('mainView').innerHTML = `${ses.submitted ? renderExamReport(ses) : ''}<div class="card p-4" style="text-align:center;">🎉 客观题全部答对，没有错题！</div>`;
+        bindReportButtons(ses); return;
+      }
+      if (ses.idx >= visible.length) ses.idx = 0;
+      const q = visible[ses.idx];
+      const ua = ses.answers[q.id];
+      const isRev = ses.mode === 'exam' ? ses.submitted : (ua !== undefined || ses.revealed[q.id]);
+      const ok = isRev ? checkCorrect(q, ua) : null;
+      const isFav = state.persisted.fav.includes(q.id);
+      const inWrong = state.persisted.wrong.includes(q.id);
+      const answeredCount = ses.list.filter(item => isAnswered(ses.answers[item.id])).length;
+      const pct = Math.round(((ses.idx + 1) / visible.length) * 100);
+
+      let bodyHtml = '';
+      if (q.type === 'single') {
+        bodyHtml = `<div class="col">` + q.o.map((txt, i) => {
+          const L = LETTERS[i], num = i + 1, isCor = q.a === L;
+          const picked = ua === L;
+          let cls = '', tag = `<span class="opt-num">${num}</span>`;
+          if (isRev) {
+            if (isCor) { cls = 'soft-ok'; tag = `<span style="font-size:12px; font-weight:700; color:var(--success); margin-left:auto;">${picked ? '✓ 选对' : '正确答案'}</span>`; }
+            else if (picked) { cls = 'soft-err'; tag = `<span style="font-size:12px; font-weight:700; color:var(--error); margin-left:auto;">✗ 误选</span>`; }
+          } else if (picked) cls = 'soft-pri';
+          return `<button data-opt="${L}" class="opt-card ${cls}"><span class="opt-key">${L}</span><span style="flex:1;">${esc(txt)}</span>${tag}</button>`;
+        }).join('') + `</div>`;
+      } else if (q.type === 'judge') {
+        const opts = [{ val: true, label: '正确 (✓)', hint: '1 / T' }, { val: false, label: '错误 (✗)', hint: '2 / F' }];
+        bodyHtml = `<div class="grid-2">` + opts.map(o => {
+          const picked = ua === o.val, isCor = q.a === o.val;
+          let cls = '';
+          if (isRev) { if (isCor) cls = 'soft-ok'; else if (picked) cls = 'soft-err'; }
+          else if (picked) cls = 'soft-pri';
+          return `<button data-judge="${o.val}" class="opt-card ${cls}" style="justify-content:center; align-items:center; font-weight:600;"><span>${o.label}</span><span class="opt-num" style="margin-left:6px;">${o.hint}</span></button>`;
+        }).join('') + `</div>`;
+      } else {
+        const partsHtml = q.parts ? `<div class="box-side col" style="gap:6px;">${q.parts.map(p => `<div style="font-weight:600;">${esc(p)}</div>`).join('')}</div>` : '';
+        bodyHtml = `${partsHtml}<div class="col" style="gap:8px;"><label class="sub">默写作答区（自动实时保存到本地）：</label><textarea id="subjInput" placeholder="在此输入你的答题框架、关键词或话术要点（也可心里默背完直接查看采分点）...">${esc(state.persisted.notes[q.id] || '')}</textarea><div class="row-gap"><button id="revealSubjBtn" class="btn btn-pri">${isRev ? '隐藏参考答案' : '查看参考答案与采分点'}</button>${isRev ? `<button id="markSubjOk" class="btn ${ua === 'mastered' ? 'btn-pri' : 'pill-ok'}">✓ 已掌握</button><button id="markSubjWrong" class="btn ${ua === 'missed' ? 'btn-pri' : 'pill-err'}">✗ 没答全（进错题本）</button>` : ''}</div></div>`;
+      }
+
+      let expHtml = '';
+      if (isRev) {
+        if (isObj(q)) {
+          const ansText = q.type === 'judge' ? (q.a ? '正确 (✓)' : '错误 (✗)') : q.a;
+          const head = ok === true ? `<strong style="color:var(--success);">✓ 回答正确</strong>` : `<strong style="color:var(--error);">${ua === undefined ? '未作答' : '✗ 回答错误'} · 正确答案：${ansText}</strong>`;
+          expHtml = `<div class="card p-3 ${ok === true ? 'soft-ok' : 'soft-err'} col" style="gap:6px;"><div class="row">${head}${inWrong ? `<button id="removeWrongBtn" class="btn btn-outline">已弄懂，移出错题本</button>` : ''}</div><div style="font-size:13.5px;"><strong>解析：</strong>${esc(q.e)}</div></div>`;
+        } else {
+          expHtml = `<div class="card p-4 soft-pri col" style="gap:8px;"><div class="row"><strong style="color:var(--primary);">📌 参考答案与采分要点</strong>${inWrong ? `<button id="removeWrongBtn" class="btn btn-outline">已掌握，移出错题本</button>` : ''}</div><div style="white-space:pre-line; font-size:14px; line-height:1.7;">${esc(q.ans)}</div></div>`;
+        }
+      }
+
+      const paperTag = q.paper === 'E' ? '高频补充' : `模拟卷 ${q.paper}`;
+      const sideSheetHtml = renderSideSheet(ses, visible);
+      document.getElementById('mainView').innerHTML = `
+        ${ses.submitted ? renderExamReport(ses) : ''}
+        <div class="card p-3 row">
+          <div class="row-gap"><button id="backHomeBtn" class="btn btn-sec">← 总览</button><strong>${esc(ses.title)}</strong></div>
+          <div class="row-gap">
+            ${ses.mode === 'exam' && !ses.submitted ? `<span id="examTimer" class="pill pill-warn mono">${formatTime(ses.timerSec)}</span><button id="submitExamBtn" class="btn btn-pri">交卷评分 (${answeredCount}/${ses.list.length})</button>` : `<span class="sub mono">${ses.idx + 1} / ${visible.length}</span>`}
+            ${ses.mode === 'practice' && (state.tab === 'paperA' || state.tab === 'paperB') ? `<button id="switchToExamBtn" class="btn btn-sec">切模考计时</button>` : ''}
+            <button id="resetSessionBtn" class="btn btn-sec">重做本套</button>
+            <button id="openSheetBtn" class="btn btn-sec">弹窗答题卡</button>
+          </div>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+        <div class="quiz-layout">
+          <article class="card p-4 col" style="gap:14px;">
+            <div class="row">
+              <div class="row-gap">
+                <strong class="mono" style="color:var(--primary);">第 ${ses.idx + 1} 题</strong>
+                <span class="pill pill-pri">${TYPE_LABELS[q.type]}</span>
+                <span class="pill">${chapterName(q.ch)}</span>
+                <span class="sub">${paperTag} · ${q.score}分</span>
+              </div>
+              <button id="favBtn" class="btn btn-outline ${isFav ? 'soft-warn' : ''}">${isFav ? '★ 已收藏' : '☆ 收藏'}</button>
+            </div>
+            <div class="stem">${esc(q.s)}</div>
+            ${bodyHtml}
+            ${expHtml}
+            <div class="row" style="border-top:1px solid var(--card-border); padding-top:12px;">
+              <button id="prevBtn" class="btn btn-sec ${ses.idx === 0 ? 'btn-disabled' : ''}">← 上一题</button>
+              <span class="sub">键盘 1-4 / A-D 选答 · Enter 下题 · ←/→ 切题</span>
+              <button id="nextBtn" class="btn btn-pri ${ses.idx >= visible.length - 1 ? 'btn-disabled' : ''}">下一题 →</button>
+            </div>
+          </article>
+          ${sideSheetHtml}
+        </div>`;
+
+      bindReportButtons(ses);
+      bindSideSheetEvents(ses, visible);
+      document.getElementById('backHomeBtn').onclick = () => { persistCurrentSession(); stopTimer(); state.tab = 'home'; state.session = null; persistCurrentSession(); render(); };
+      const sw = document.getElementById('switchToExamBtn');
+      if (sw) sw.onclick = () => { const p = state.tab === 'paperA' ? 'A' : 'B'; startSession({ key: `paper${p}:exam`, title: `模拟卷 ${p} · 120 分钟模考`, list: BANK.filter(x => x.paper === p), mode: 'exam' }); };
+      document.getElementById('resetSessionBtn').onclick = () => {
+        if (!confirm('确定要清空本套题的作答记录并重新开始吗？')) return;
+        startSession({ key: ses.key, title: ses.title, list: ses.list, mode: ses.mode, forceFresh: true });
+      };
+      const sb = document.getElementById('submitExamBtn'); if (sb) sb.onclick = submitExam;
+      document.getElementById('openSheetBtn').onclick = () => openSheetModal(visible);
+      document.getElementById('favBtn').onclick = () => toggleFav(q.id);
+      document.getElementById('prevBtn').onclick = () => { if (ses.idx > 0) { ses.idx--; persistCurrentSession(); render(); } };
+      document.getElementById('nextBtn').onclick = () => { if (ses.idx < visible.length - 1) { ses.idx++; persistCurrentSession(); render(); } };
+      const rm = document.getElementById('removeWrongBtn'); if (rm) rm.onclick = () => removeWrong(q.id);
+
+      document.querySelectorAll('[data-opt]').forEach(btn => {
+        btn.onclick = () => {
+          if (isRev) return;
+          const L = btn.dataset.opt;
+          ses.answers[q.id] = L;
+          if (ses.mode === 'practice') recordOutcome(q.id, checkCorrect(q, L)); else persistCurrentSession();
+          render();
+        };
+      });
+      document.querySelectorAll('[data-judge]').forEach(btn => {
+        btn.onclick = () => {
+          if (isRev) return;
+          const v = btn.dataset.judge === 'true';
+          ses.answers[q.id] = v;
+          if (ses.mode === 'practice') recordOutcome(q.id, checkCorrect(q, v)); else persistCurrentSession();
+          render();
+        };
+      });
+      const si = document.getElementById('subjInput');
+      if (si) {
+        let noteTimer = null;
+        const syncNote = (immediate) => {
+          const val = si.value;
+          state.persisted.notes[q.id] = val;
+          if (val.trim()) {
+            if (!ses.answers[q.id]) ses.answers[q.id] = 'written';
+          } else if (ses.answers[q.id] === 'written') {
+            delete ses.answers[q.id];
+          }
+          if (immediate) {
+            if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
+            persistCurrentSession();
+          } else {
+            if (noteTimer) clearTimeout(noteTimer);
+            noteTimer = setTimeout(() => { noteTimer = null; persistCurrentSession(); }, 250);
+          }
+        };
+        si.oninput = () => syncNote(false);
+        si.onblur = () => { syncNote(true); render(); };
+      }
+      const rs = document.getElementById('revealSubjBtn');
+      if (rs) rs.onclick = () => { ses.revealed[q.id] = !ses.revealed[q.id]; persistCurrentSession(); render(); };
+      const mo = document.getElementById('markSubjOk');
+      if (mo) mo.onclick = () => { ses.answers[q.id] = 'mastered'; recordOutcome(q.id, true); render(); };
+      const mw = document.getElementById('markSubjWrong');
+      if (mw) mw.onclick = () => { ses.answers[q.id] = 'missed'; recordOutcome(q.id, false); render(); };
+    }
+
+    function bindReportButtons(ses) {
+      const tf = document.getElementById('toggleWrongFilter');
+      if (tf) tf.onclick = () => { ses.filterWrongOnly = !ses.filterWrongOnly; ses.idx = 0; persistCurrentSession(); render(); };
+      const re = document.getElementById('retryExamBtn');
+      if (re) re.onclick = () => {
+        if (!confirm('确定要重新作答本套模考卷吗？')) return;
+        startSession({ key: ses.key, title: ses.title, list: ses.list, mode: ses.mode, forceFresh: true });
+      };
+    }
+
+    function getCellStatus(ses, q) {
+      const ua = ses.answers[q.id];
+      const hasNote = !isObj(q) && String(state.persisted.notes[q.id] || '').trim().length > 0;
+      const answered = isAnswered(ua) || hasNote;
+      const rev = ses.mode === 'exam' ? ses.submitted : (isAnswered(ua) && ua !== 'written');
+      if (!answered) return { cls: 'unanswered', status: 'unanswered', label: '未做' };
+      if (!isObj(q) && (ua === 'written' || (!isAnswered(ua) && hasNote))) {
+        return { cls: 'soft-pri', status: 'answered', label: '已作答' };
+      }
+      if (rev) {
+        const ok = checkCorrect(q, ua) === true;
+        return { cls: ok ? 'soft-ok' : 'soft-err', status: ok ? 'right' : 'wrong', label: ok ? '答对' : '答错' };
+      }
+      return { cls: 'soft-pri', status: 'answered', label: '已答' };
+    }
+
+    function renderSideSheet(ses, visible) {
+      const items = visible.map((q, i) => ({ q, i, st: getCellStatus(ses, q) }));
+      const total = items.length;
+      const doneCnt = items.filter(x => x.st.status !== 'unanswered').length;
+      const missCnt = total - doneCnt;
+      const wrongCnt = items.filter(x => x.st.status === 'wrong').length;
+
+      const filtered = state.sheetFilter === 'unanswered'
+        ? items.filter(x => x.st.status === 'unanswered')
+        : state.sheetFilter === 'wrong'
+          ? items.filter(x => x.st.status === 'wrong')
+          : items;
+
+      let gridContent = '';
+      if (!filtered.length) {
+        const msg = state.sheetFilter === 'unanswered' ? '🎉 全部题目都已作答，没有漏题！' : '暂无错题记录';
+        gridContent = `<div class="sub" style="text-align:center; padding:18px 8px;">${msg}</div>`;
+      } else {
+        const groups = [];
+        filtered.forEach(item => {
+          const last = groups[groups.length - 1];
+          if (!last || last.type !== item.q.type) groups.push({ type: item.q.type, list: [item] });
+          else last.list.push(item);
+        });
+        const useGroups = groups.length > 1 && groups.length <= 6;
+        if (useGroups) {
+          gridContent = groups.map(g => `
+            <div>
+              <div class="sheet-group-lbl">${TYPE_LABELS[g.type]} (${g.list.length})</div>
+              <div class="side-sheet-grid">
+                ${g.list.map(({ q, i, st }) => `<button data-side-jump="${i}" title="第 ${i + 1} 题 · ${TYPE_LABELS[q.type]} · ${st.label}" class="sheet-cell ${st.cls} ${i === ses.idx ? 'cur' : ''}">${i + 1}</button>`).join('')}
+              </div>
+            </div>`).join('');
+        } else {
+          gridContent = `<div class="side-sheet-grid">${filtered.map(({ q, i, st }) => `<button data-side-jump="${i}" title="第 ${i + 1} 题 · ${TYPE_LABELS[q.type]} · ${st.label}" class="sheet-cell ${st.cls} ${i === ses.idx ? 'cur' : ''}">${i + 1}</button>`).join('')}</div>`;
+        }
+      }
+
+      return `
+        <aside class="card side-sheet">
+          <div class="p-3 col" style="gap:8px; border-bottom:1px solid var(--card-border);">
+            <div class="row">
+              <strong style="font-size:13.5px;">📋 答题卡</strong>
+              ${missCnt > 0
+                ? `<span class="pill pill-warn">未做 ${missCnt} 题</span>`
+                : `<span class="pill pill-ok">全部已做 ✓</span>`}
+            </div>
+            <div class="sheet-tabs">
+              <button data-sheet-filter="all" class="sheet-tab ${state.sheetFilter === 'all' ? 'active' : ''}">全部 ${total}</button>
+              <button data-sheet-filter="unanswered" class="sheet-tab ${state.sheetFilter === 'unanswered' ? 'active' : ''}">未做 ${missCnt}</button>
+              <button data-sheet-filter="wrong" class="sheet-tab ${state.sheetFilter === 'wrong' ? 'active' : ''}">错题 ${wrongCnt}</button>
+            </div>
+            ${missCnt > 0 ? `<button id="jumpNextMissBtn" class="btn btn-sec" style="width:100%; padding:6px 10px;">⚡ 定位下一道漏题</button>` : ''}
+          </div>
+          <div class="side-sheet-body">${gridContent}</div>
+          <div class="p-3" style="border-top:1px solid var(--card-border); font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
+            <span>已做 ${doneCnt}/${total}</span>
+            <span>绿对 · 红错 · 紫答 · 虚线漏</span>
+          </div>
+        </aside>`;
+    }
+
+    function bindSideSheetEvents(ses, visible) {
+      document.querySelectorAll('[data-side-jump]').forEach(b => {
+        b.onclick = () => {
+          ses.idx = Number(b.dataset.sideJump);
+          persistCurrentSession();
+          render();
+        };
+      });
+      document.querySelectorAll('[data-sheet-filter]').forEach(b => {
+        b.onclick = () => {
+          state.sheetFilter = b.dataset.sheetFilter;
+          render();
+        };
+      });
+      const jm = document.getElementById('jumpNextMissBtn');
+      if (jm) {
+        jm.onclick = () => {
+          const n = visible.length;
+          for (let step = 1; step <= n; step++) {
+            const target = (ses.idx + step) % n;
+            if (!isAnswered(ses.answers[visible[target].id])) {
+              ses.idx = target;
+              persistCurrentSession();
+              render();
+              return;
+            }
+          }
+        };
+      }
+    }
+
+    function openSheetModal(visible) {
+      const ses = state.session;
+      const modal = document.getElementById('sheetModal');
+      const grid = document.getElementById('sheetGrid');
+      const doneCnt = visible.filter(q => isAnswered(ses.answers[q.id])).length;
+      document.getElementById('sheetSummary').textContent = `已答 ${doneCnt} / ${visible.length} · 未做 ${visible.length - doneCnt}`;
+      grid.innerHTML = visible.map((q, i) => {
+        const st = getCellStatus(ses, q);
+        return `<button data-jump="${i}" title="第 ${i + 1} 题 · ${TYPE_LABELS[q.type]} · ${st.label}" class="sheet-cell ${st.cls} ${i === ses.idx ? 'cur' : ''}">${i + 1}</button>`;
+      }).join('');
+      grid.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { ses.idx = Number(b.dataset.jump); persistCurrentSession(); modal.classList.remove('open'); render(); });
+      modal.classList.add('open');
+    }
+
+    document.getElementById('closeSheetBtn').onclick = () => document.getElementById('sheetModal').classList.remove('open');
+    document.getElementById('sheetModal').onclick = e => { if (e.target.id === 'sheetModal') e.currentTarget.classList.remove('open'); };
+
+    window.addEventListener('beforeunload', () => persistCurrentSession({ beacon: true }));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persistCurrentSession({ beacon: true }); });
+
+    window.addEventListener('keydown', e => {
+      if (!state.session) return;
+      if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const ses = state.session;
+      const visible = (ses.submitted && ses.filterWrongOnly) ? ses.list.filter(q => isObj(q) && checkCorrect(q, ses.answers[q.id]) !== true) : ses.list;
+      const q = visible[ses.idx]; if (!q) return;
+      const k = e.key.toUpperCase();
+      if (e.key === 'ArrowLeft' && ses.idx > 0) { ses.idx--; persistCurrentSession(); render(); }
+      else if (e.key === 'ArrowRight' && ses.idx < visible.length - 1) { ses.idx++; persistCurrentSession(); render(); }
+      else if (q.type === 'single' && (['A','B','C','D'].includes(k) || NUM_TO_LETTER[k])) {
+        const btn = document.querySelector(`[data-opt="${NUM_TO_LETTER[k] || k}"]`); if (btn) btn.click();
+      } else if (q.type === 'judge' && ['T','F','1','2'].includes(k)) {
+        const btn = document.querySelector(`[data-judge="${(k === 'T' || k === '1') ? 'true' : 'false'}"]`); if (btn) btn.click();
+      } else if (e.key === 'Enter') {
+        if (ses.idx < visible.length - 1) { ses.idx++; persistCurrentSession(); render(); }
+      }
+    });
+
+    function render() {
+      renderTopBar();
+      if (state.session) renderQuiz();
+      else if (state.tab === 'home') renderHome();
+      else if (state.tab === 'chapter') renderChapterSelector();
+      else if (state.tab === 'wrong') renderEmpty('🎉', '错题本目前是空的', '刷题做错或自评「没答全」的题目会自动收集到这里。');
+      else if (state.tab === 'fav') renderEmpty('⭐', '还没有收藏题目', '点击右上角「☆ 收藏」可集中复习重点题。');
+    }
+
+    (async function boot() {
+      state.persisted = await store.load();
+      state.tab = state.persisted.lastTab || 'home';
+      state.activeChapter = state.persisted.activeChapter || 'ch1';
+      if (state.persisted.activeSessionKey && state.persisted.sessions[state.persisted.activeSessionKey]) {
+        restoreSessionByKey(state.persisted.activeSessionKey);
+      } else {
+        render();
+      }
+    })();
+  </script>
+</body>
+</html>
